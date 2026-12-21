@@ -430,7 +430,13 @@
       color: var(--blue);
     }
 
-    /* เฉลยเต็มจอ: ภาพใหญ่เด่นด้านบน รายละเอียดอยู่ด้านล่าง */
+    .save-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -634,6 +640,8 @@
           <h2>ลำดับ</h2>
           <div class="history" id="history"></div>
         </div>
+
+        <div class="save-status" id="saveStatus">บันทึกล่าสุด: พร้อมใช้งาน</div>
       </aside>
     </main>
   </div>
@@ -673,7 +681,15 @@
 
   <script>
     const TOTAL_TILES = 9;
-    const STORAGE_KEY = "teddy_team_fan_pandhu_thae_v1";
+    const STORAGE_KEY = "teddy_team_3x3_v4";
+    const LEGACY_KEYS = [
+      "teddy_team_3x3_save_v1",
+      "teddy_team_fan_pandhu_thae_v3",
+      "teddy_team_fan_pandhu_thae_v2",
+      "teddy_team_fan_pandhu_thae_v1"
+    ];
+    const WINDOW_PREFIX = "__TEDDY_3X3_V4__:";
+
     const appEl = document.getElementById("app");
     const headerTitleEl = document.getElementById("headerTitle");
     const stageTabsEl = document.getElementById("stageTabs");
@@ -695,6 +711,7 @@
     const rollValueEl = document.getElementById("rollValue");
     const progressTextEl = document.getElementById("progressText");
     const historyEl = document.getElementById("history");
+    const saveStatusEl = document.getElementById("saveStatus");
 
     const answerModal = document.getElementById("answerModal");
     const answerImageEl = document.getElementById("answerImage");
@@ -710,6 +727,10 @@
 
     let soundEnabled = true;
     let audioCtx = null;
+
+    function setSaveStatus(msg) {
+      if (saveStatusEl) saveStatusEl.textContent = msg;
+    }
 
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -741,8 +762,7 @@
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         const start = now + i * 0.055;
@@ -779,8 +799,7 @@
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-      const chord = [440, 554.37, 659.25, 880];
-      chord.forEach((freq, i) => {
+      [440, 554.37, 659.25, 880].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         const start = now + i * 0.07;
@@ -798,35 +817,36 @@
 
     function createDefaultImageDataUrl(stageNumber) {
       const c = document.createElement("canvas");
-      c.width = 900;
-      c.height = 900;
+      c.width = 600;
+      c.height = 600;
       const ctx = c.getContext("2d");
 
-      const grad = ctx.createLinearGradient(0, 0, 900, 900);
+      const grad = ctx.createLinearGradient(0, 0, 600, 600);
       grad.addColorStop(0, "#0a2d5c");
       grad.addColorStop(0.55, "#1562c7");
       grad.addColorStop(1, "#38bdf8");
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 900, 900);
+      ctx.fillRect(0, 0, 600, 600);
 
       ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
       ctx.lineWidth = 2;
-      ctx.strokeRect(48, 48, 804, 804);
+      ctx.strokeRect(32, 32, 536, 536);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "900 84px system-ui, sans-serif";
+      ctx.font = "900 58px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`0${stageNumber}`, 450, 440);
+      ctx.fillText(`0${stageNumber}`, 300, 295);
 
       ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
-      ctx.font = "700 26px system-ui, sans-serif";
-      ctx.fillText("TEDDY TEAM", 450, 505);
+      ctx.font = "700 18px system-ui, sans-serif";
+      ctx.fillText("TEDDY TEAM", 300, 338);
 
-      return c.toDataURL("image/png");
+      return c.toDataURL("image/jpeg", 0.72);
     }
 
     function createStage(number) {
       return {
+        id: `stage3x3_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         name: `ด่านที่ ${number}`,
         answerTitle: `เฉลยด่านที่ ${number}`,
         answerDesc: "",
@@ -843,57 +863,135 @@
     let focusMode = false;
     let isEditingAnswer = false;
 
-    function saveState(stripImages = false) {
-      try {
-        const payload = {
-          currentStageIdx,
-          soundEnabled,
-          stages: stages.map((st, idx) => ({
-            name: st.name,
-            answerTitle: st.answerTitle,
-            answerDesc: st.answerDesc,
-            image: stripImages ? createDefaultImageDataUrl(idx + 1) : st.image,
-            revealed: Array.from(st.revealed),
-            order: st.order,
-            lastRoll: st.lastRoll
-          }))
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (err) {
-        if (!stripImages) saveState(true);
-      }
+    function buildPayload(includeImages = true) {
+      return {
+        currentStageIdx,
+        soundEnabled,
+        stages: stages.map((st, idx) => ({
+          id: st.id || `stage3x3_${idx + 1}`,
+          name: st.name,
+          answerTitle: st.answerTitle,
+          answerDesc: st.answerDesc,
+          image: includeImages ? st.image : createDefaultImageDataUrl(idx + 1),
+          revealed: Array.from(st.revealed),
+          order: st.order,
+          lastRoll: st.lastRoll
+        }))
+      };
     }
 
-    function loadState() {
+    function tryWriteStorage(storage, key, jsonStr) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        const data = JSON.parse(raw);
-        if (!Array.isArray(data.stages) || data.stages.length === 0) return false;
-
-        stages = data.stages.map((st, idx) => ({
-          name: st.name || `ด่านที่ ${idx + 1}`,
-          answerTitle: st.answerTitle ?? `เฉลยด่านที่ ${idx + 1}`,
-          answerDesc: st.answerDesc ?? "",
-          image: st.image || createDefaultImageDataUrl(idx + 1),
-          revealed: new Set(Array.isArray(st.revealed) ? st.revealed : []),
-          order: Array.isArray(st.order) ? st.order : [],
-          lastRoll: st.lastRoll ?? "-"
-        }));
-
-        currentStageIdx = Math.min(Math.max(Number(data.currentStageIdx) || 0, 0), stages.length - 1);
-        if (typeof data.soundEnabled === "boolean") {
-          soundEnabled = data.soundEnabled;
-          soundBtn.classList.toggle("active", !soundEnabled);
-          soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
-        }
+        storage.setItem(key, jsonStr);
         return true;
       } catch {
         return false;
       }
     }
 
-    function compressImageDataUrl(dataUrl, maxSize = 900, quality = 0.82) {
+    function persistNow() {
+      const nowTime = new Date().toLocaleTimeString("th-TH", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const fullJson = JSON.stringify(buildPayload(true));
+      const kb = Math.max(1, Math.round(fullJson.length / 1024));
+      const backends = [];
+
+      if (tryWriteStorage(window.localStorage, STORAGE_KEY, fullJson)) {
+        backends.push("localStorage");
+      } else {
+        const metaJson = JSON.stringify(buildPayload(false));
+        if (tryWriteStorage(window.localStorage, STORAGE_KEY, metaJson)) {
+          backends.push("localStorage(ไม่รวมรูป)");
+        }
+      }
+
+      if (tryWriteStorage(window.sessionStorage, STORAGE_KEY, fullJson)) {
+        backends.push("sessionStorage");
+      }
+
+      try {
+        if (fullJson.length < 4 * 1024 * 1024) {
+          window.name = WINDOW_PREFIX + fullJson;
+          backends.push("window.name");
+        }
+      } catch {
+        // ข้ามหากติดข้อจำกัด
+      }
+
+      if (backends.length > 0) {
+        setSaveStatus(`บันทึกล่าสุด ${nowTime} • ${kb} KB (${backends.join(" + ")})`);
+      } else {
+        setSaveStatus(`บันทึกไม่สำเร็จ ${nowTime} (เช็กสิทธิ์เบราว์เซอร์)`);
+      }
+    }
+
+    function parsePayload(raw) {
+      if (!raw) return null;
+      try {
+        const data = JSON.parse(raw);
+        if (Array.isArray(data?.stages) && data.stages.length > 0) return data;
+      } catch {
+        // ไม่ใช่ JSON ที่ใช้ได้
+      }
+      return null;
+    }
+
+    function loadState() {
+      const candidates = [];
+
+      for (const key of [STORAGE_KEY, ...LEGACY_KEYS]) {
+        try {
+          const v = window.localStorage.getItem(key);
+          if (v) candidates.push({ source: `localStorage:${key}`, data: parsePayload(v) });
+        } catch {}
+      }
+
+      try {
+        const sv = window.sessionStorage.getItem(STORAGE_KEY);
+        if (sv) candidates.push({ source: "sessionStorage", data: parsePayload(sv) });
+      } catch {}
+
+      try {
+        if (typeof window.name === "string" && window.name.startsWith(WINDOW_PREFIX)) {
+          const wv = window.name.slice(WINDOW_PREFIX.length);
+          candidates.push({ source: "window.name", data: parsePayload(wv) });
+        }
+      } catch {}
+
+      const picked = candidates.find((c) => c.data !== null);
+      if (!picked) {
+        setSaveStatus("พร้อมใช้งาน");
+        return false;
+      }
+
+      const data = picked.data;
+      stages = data.stages.map((st, idx) => ({
+        id: st.id || `stage3x3_${idx + 1}`,
+        name: st.name || `ด่านที่ ${idx + 1}`,
+        answerTitle: st.answerTitle ?? `เฉลยด่านที่ ${idx + 1}`,
+        answerDesc: st.answerDesc ?? "",
+        image: st.image || createDefaultImageDataUrl(idx + 1),
+        revealed: new Set(Array.isArray(st.revealed) ? st.revealed : []),
+        order: Array.isArray(st.order) ? st.order : [],
+        lastRoll: st.lastRoll ?? "-"
+      }));
+
+      currentStageIdx = Math.min(Math.max(Number(data.currentStageIdx) || 0, 0), stages.length - 1);
+      if (typeof data.soundEnabled === "boolean") {
+        soundEnabled = data.soundEnabled;
+        soundBtn.classList.toggle("active", !soundEnabled);
+        soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+      }
+
+      setSaveStatus(`โหลดจาก ${picked.source}`);
+      return true;
+    }
+
+    function compressImageDataUrl(dataUrl, maxSize = 700, quality = 0.72) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
@@ -905,8 +1003,7 @@
           canvas.height = h;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          const hasAlpha = dataUrl.startsWith("data:image/png");
-          resolve(canvas.toDataURL(hasAlpha ? "image/png" : "image/jpeg", quality));
+          resolve(canvas.toDataURL("image/jpeg", quality));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -940,7 +1037,7 @@
       answerModal.classList.remove("open");
       buildBoard();
       renderStageTabs();
-      saveState();
+      persistNow();
     }
 
     function buildBoard() {
@@ -1051,7 +1148,7 @@
       rollValueEl.textContent = st.lastRoll;
       syncUI();
       renderStageTabs();
-      saveState();
+      persistNow();
     }
 
     function syncUI() {
@@ -1121,7 +1218,7 @@
       rollValueEl.textContent = "ALL";
       syncUI();
       renderStageTabs();
-      saveState();
+      persistNow();
       setTimeout(openAnswerModal, 350);
     }
 
@@ -1135,21 +1232,19 @@
       playCloseSound();
       buildBoard();
       renderStageTabs();
-      saveState();
+      persistNow();
     }
 
     function addStage() {
       if (isRolling) return;
-      const nextNum = stages.length + 1;
-      stages.push(createStage(nextNum));
+      stages.push(createStage(stages.length + 1));
       switchStage(stages.length - 1);
     }
 
     function removeStage() {
       if (isRolling || stages.length <= 1) return;
       stages.splice(currentStageIdx, 1);
-      const nextIdx = Math.min(currentStageIdx, stages.length - 1);
-      switchStage(nextIdx);
+      switchStage(Math.min(currentStageIdx, stages.length - 1));
     }
 
     function toggleSound() {
@@ -1157,7 +1252,7 @@
       soundBtn.classList.toggle("active", !soundEnabled);
       soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
       if (soundEnabled) playTickSound();
-      saveState();
+      persistNow();
     }
 
     function toggleFocusMode() {
@@ -1186,12 +1281,18 @@
       if (e.key === "Escape") answerModal.classList.remove("open");
     });
 
+    window.addEventListener("pagehide", persistNow);
+    window.addEventListener("beforeunload", persistNow);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") persistNow();
+    });
+
     stageTitleInput.addEventListener("input", () => {
       const st = getStage();
       st.name = stageTitleInput.value.trim() || `ด่านที่ ${currentStageIdx + 1}`;
       headerTitleEl.textContent = st.name;
       renderStageTabs();
-      saveState();
+      persistNow();
     });
 
     answerTitleInput.addEventListener("input", () => {
@@ -1199,7 +1300,7 @@
       st.answerTitle = answerTitleInput.value;
       answerTitleDisplayEl.textContent = st.answerTitle || st.name;
       modalTitleInput.value = st.answerTitle;
-      saveState();
+      persistNow();
     });
 
     answerDescInput.addEventListener("input", () => {
@@ -1207,7 +1308,7 @@
       st.answerDesc = answerDescInput.value;
       answerDescDisplayEl.textContent = st.answerDesc || "";
       modalDescInput.value = st.answerDesc;
-      saveState();
+      persistNow();
     });
 
     modalTitleInput.addEventListener("input", () => {
@@ -1215,7 +1316,7 @@
       st.answerTitle = modalTitleInput.value;
       answerTitleInput.value = st.answerTitle;
       answerTitleDisplayEl.textContent = st.answerTitle || st.name;
-      saveState();
+      persistNow();
     });
 
     modalDescInput.addEventListener("input", () => {
@@ -1223,7 +1324,7 @@
       st.answerDesc = modalDescInput.value;
       answerDescInput.value = st.answerDesc;
       answerDescDisplayEl.textContent = st.answerDesc || "";
-      saveState();
+      persistNow();
     });
 
     imageInput.addEventListener("change", (e) => {
@@ -1239,7 +1340,7 @@
         answerModal.classList.remove("open");
         buildBoard();
         renderStageTabs();
-        saveState();
+        persistNow();
       };
       reader.readAsDataURL(file);
       e.target.value = "";
@@ -1269,6 +1370,7 @@
     loadState();
     renderStageTabs();
     buildBoard();
+    persistNow();
   </script>
 </body>
 </html>

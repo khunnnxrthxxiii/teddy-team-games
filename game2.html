@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEDDY RANDOM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f1f6fc;
+            --bg-grad: #e2eefb;
+            --panel: #ffffff;
+            --panel-soft: #eff6ff;
+            --border: #bdd4f0;
+            --navy: #0b2240;
+            --blue: #1d4ed8;
+            --blue-hover: #2563eb;
+            --sky: #0284c7;
+            --cyan: #0ea5e9;
+            --muted: #526d8d;
+            --danger: #e11d48;
+            --heart: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 45% at 50% -5%, rgba(29, 78, 216, 0.16), transparent 65%),
+                linear-gradient(180deg, var(--bg) 0%, var(--bg-grad) 100%);
+            color: var(--navy);
+            font-family: 'Kanit', sans-serif;
+            min-height: 100vh;
+            padding: 24px 28px 60px;
+            overflow-x: hidden;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .wrap {
+            width: 100%;
+            max-width: 1680px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 18px;
+            margin-bottom: 22px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #0b2240 0%, #1d4ed8 65%, #0ea5e9 100%);
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-badge::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 11px;
+            border: 2px solid rgba(255, 255, 255, 0.55);
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 2.7vw, 2.55rem);
+            font-weight: 900;
+            color: var(--navy);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+        button {
+            font-family: 'Kanit', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 11px 20px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+        }
+
+        button:active:not(:disabled) { transform: scale(0.96); }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+            color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 8px 22px rgba(29, 78, 216, 0.28);
+        }
+        .btn-primary:hover:not(:disabled) {
+            box-shadow: 0 10px 26px rgba(29, 78, 216, 0.38);
+            transform: translateY(-1px);
+        }
+
+        .btn-sky {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #7dd3fc;
+        }
+        .btn-sky:hover:not(:disabled) { background: #bae6fd; }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            color: #ffffff;
+            border-color: #be123c;
+            box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+        }
+
+        .btn-ghost {
+            background: var(--panel);
+            color: var(--navy);
+        }
+        .btn-ghost:hover:not(:disabled) { background: var(--panel-soft); }
+
+        /* ช่องกรอกชื่อ 5 ทีม */
+        .slots-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 960px) {
+            .slots-bar { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .slot-input-box {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 4px 14px rgba(11, 34, 64, 0.05);
+        }
+
+        .slot-input-box label {
+            display: block;
+            font-size: 0.92rem;
+            color: var(--blue);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .slot-input-box input {
+            width: 100%;
+            background: #f7faff;
+            border: 1px solid #bfd4ee;
+            color: var(--navy);
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.08rem;
+            font-weight: 600;
+            padding: 9px 12px;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        .slot-input-box input:focus {
+            border-color: var(--blue-hover);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(7, 23, 47, 0.78);
+            backdrop-filter: blur(12px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+            z-index: 40;
+        }
+        body.focus-mode .backdrop { opacity: 1; pointer-events: auto; }
+
+        .case-stage {
+            background: var(--panel);
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 22px 22px;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 32px rgba(11, 34, 64, 0.07);
+            transition: all 0.32s cubic-bezier(0.2, 0.85, 0.25, 1);
+            z-index: 50;
+        }
+
+        .case-stage::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -40%;
+            width: 40%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #38bdf8, #1d4ed8, transparent);
+            animation: topSweep 3.8s linear infinite;
+        }
+
+        @keyframes topSweep {
+            0% { left: -40%; }
+            100% { left: 110%; }
+        }
+
+        body.focus-mode .case-stage {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: min(97vw, 1750px);
+            margin: 0;
+            padding: 32px 36px 38px;
+            transform: translate(-50%, -50%);
+            border: 3px solid var(--blue);
+            border-radius: 24px;
+            box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.45), 0 38px 120px rgba(7, 23, 47, 0.58);
+            background: #ffffff;
+        }
+
+        body.focus-mode .case-stage.spinning {
+            animation: stagePulse 0.85s ease-in-out infinite alternate;
+        }
+
+        @keyframes stagePulse {
+            from { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.35), 0 38px 120px rgba(7, 23, 47, 0.58); }
+            to { box-shadow: 0 0 0 18px rgba(56, 189, 248, 0.62), 0 0 70px rgba(29, 78, 216, 0.55); }
+        }
+
+        .case-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 1.12rem;
+            color: var(--muted);
+        }
+
+        body.focus-mode .case-meta { font-size: 1.65rem; }
+        .case-meta strong { color: var(--navy); }
+
+        .tension-pill {
+            display: inline-block;
+            margin-left: 10px;
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #7dd3fc;
+        }
+
+        .tension-pill.hot {
+            background: #1d4ed8;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            animation: pillPop 0.35s ease infinite alternate;
+        }
+
+        @keyframes pillPop {
+            from { transform: scale(1); }
+            to { transform: scale(1.06); }
+        }
+
+        .meta-right { display: flex; align-items: center; gap: 12px; }
+
+        .exit-focus-btn {
+            display: none;
+            padding: 7px 16px;
+            font-size: 0.95rem;
+            background: #eef5ff;
+            color: var(--navy);
+        }
+        body.focus-mode .exit-focus-btn { display: inline-block; }
+
+        .viewport {
+            position: relative;
+            height: 220px;
+            background: linear-gradient(180deg, #eef6ff 0%, #e1effd 100%);
+            border: 2px solid #bdd6f2;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: height 0.32s cubic-bezier(0.2, 0.85, 0.25, 1);
+        }
+
+        body.focus-mode .viewport {
+            height: 410px;
+            border-color: var(--blue);
+            box-shadow: inset 0 0 55px rgba(29, 78, 216, 0.16);
+        }
+
+        .reticle {
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 5px;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #38bdf8 0%, #1d4ed8 50%, #38bdf8 100%);
+            box-shadow: 0 0 18px rgba(29, 78, 216, 0.9), 0 0 42px rgba(56, 189, 248, 0.75);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .reticle::before, .reticle::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+        }
+        .reticle::before { top: 0; border-top: 18px solid #1d4ed8; }
+        .reticle::after { bottom: 0; border-bottom: 18px solid #1d4ed8; }
+
+        .center-flash {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.98), rgba(56, 189, 248, 0.45), transparent 72%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 12;
+        }
+        .center-flash.hit { animation: flashHit 0.75s ease-out forwards; }
+        @keyframes flashHit { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+        .viewport::before, .viewport::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 150px;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .viewport::before { left: 0; background: linear-gradient(90deg, #e7f2fe, transparent); }
+        .viewport::after { right: 0; background: linear-gradient(-90deg, #e7f2fe, transparent); }
+        body.focus-mode .viewport::before, body.focus-mode .viewport::after { width: 270px; }
+
+        .strip { display: flex; align-items: center; height: 100%; will-change: transform; }
+
+        .skin-card {
+            flex: 0 0 230px;
+            height: 186px;
+            margin: 0 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+            border: 2px solid #c6daf2;
+            border-bottom: 7px solid var(--blue);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(11, 34, 64, 0.08);
+            transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, flex-basis 0.3s ease, height 0.3s ease;
+        }
+
+        body.focus-mode .skin-card {
+            flex: 0 0 330px;
+            height: 328px;
+            margin: 0 12px;
+            padding: 22px;
+            gap: 10px;
+        }
+
+        .skin-card.active-pass {
+            border-color: var(--cyan);
+            transform: scale(1.06);
+            box-shadow: 0 14px 34px rgba(29, 78, 216, 0.32);
+        }
+
+        .skin-card.winner-lock {
+            border-color: var(--blue);
+            background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+            transform: scale(1.08);
+            box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.45), 0 18px 42px rgba(29, 78, 216, 0.4);
+        }
+
+        .skin-thumb {
+            width: 68px; height: 68px; border-radius: 12px; object-fit: cover;
+            border: 2px solid #bfdbfe; background: #eff6ff;
+        }
+        body.focus-mode .skin-thumb { width: 126px; height: 126px; border-radius: 16px; }
+
+        .skin-name { font-size: 1.28rem; font-weight: 900; color: var(--navy); line-height: 1.2; }
+        body.focus-mode .skin-name { font-size: 2.15rem; }
+
+        .skin-era { font-size: 0.9rem; font-weight: 600; color: var(--sky); }
+        body.focus-mode .skin-era { font-size: 1.2rem; }
+
+        .results-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+        @media (max-width: 960px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .result-card {
+            background: var(--panel); border: 1px solid var(--border); border-top: 6px solid var(--border);
+            border-radius: 16px; padding: 18px; min-height: 180px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 6px 18px rgba(11, 34, 64, 0.05);
+        }
+        .result-card.done { border-top-color: var(--blue); background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%); }
+        .result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .result-team { font-size: 1.15rem; font-weight: 700; color: var(--muted); }
+        .result-thumb { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 2px solid #bfdbfe; }
+        .result-rolled { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-top: 10px; line-height: 1.2; }
+        .result-rolled.empty { color: #9cb2cc; font-weight: 600; font-size: 1.15rem; }
+        .result-sub { font-size: 0.92rem; font-weight: 600; color: var(--sky); margin-top: 4px; }
+
+        .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 160; overflow: hidden; }
+        .spark {
+            position: absolute; width: 12px; height: 22px; border-radius: 4px; opacity: 0;
+            animation: sparkBurst 1.35s cubic-bezier(0.16, 0.85, 0.3, 1) forwards;
+        }
+        @keyframes sparkBurst {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); }
+        }
+
+        /* Overlays ของหน้าสุ่ม */
+        .reveal-overlay, .summary-overlay {
+            position: fixed; inset: 0; z-index: 110;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            background: radial-gradient(circle at center, rgba(219, 234, 254, 0.92) 0%, rgba(7, 23, 47, 0.88) 100%);
+            backdrop-filter: blur(14px); opacity: 0; pointer-events: none; transition: opacity 0.24s ease;
+        }
+        .reveal-overlay.show, .summary-overlay.show { opacity: 1; pointer-events: auto; }
+
+        .reveal-sunburst {
+            position: absolute; width: 1180px; height: 1180px; border-radius: 50%;
+            background: repeating-conic-gradient(from 0deg, rgba(56, 189, 248, 0.24) 0deg 10deg, transparent 10deg 22deg);
+            filter: blur(5px); animation: spinSlow 20s linear infinite; pointer-events: none;
+        }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .reveal-box {
+            position: relative; z-index: 2; width: min(95vw, 1100px); overflow: hidden; text-align: center;
+            background: #ffffff; border: 4px solid var(--blue); border-radius: 30px;
+            box-shadow: 0 0 0 12px rgba(255, 255, 255, 0.6), 0 38px 110px rgba(7, 23, 47, 0.55);
+            transform: scale(0.72); opacity: 0;
+        }
+        .reveal-overlay.show .reveal-box { animation: popReveal 0.52s cubic-bezier(0.16, 1.32, 0.3, 1) forwards; }
+        @keyframes popReveal {
+            0% { transform: scale(0.7) translateY(28px); opacity: 0; }
+            65% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .reveal-banner {
+            background: linear-gradient(135deg, #0b2240 0%, #1d4ed8 55%, #0284c7 100%);
+            color: #ffffff; padding: 20px 28px; display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+        }
+        .reveal-team-badge {
+            background: #ffffff; color: var(--navy); padding: 6px 28px; border-radius: 999px;
+            font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 900; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+        .reveal-banner-text { font-size: clamp(1.2rem, 2.1vw, 1.55rem); font-weight: 700; color: #e0f2fe; }
+
+        .reveal-body {
+            padding: 36px 40px 42px; display: grid; grid-template-columns: 330px 1fr; gap: 36px; align-items: center; text-align: left;
+        }
+        @media (max-width: 820px) { .reveal-body { grid-template-columns: 1fr; text-align: center; padding: 28px 22px 32px; gap: 22px; } }
+
+        .reveal-img-frame {
+            width: 100%; aspect-ratio: 1 / 1; border-radius: 22px; border: 3px solid #93c5fd;
+            background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+            box-shadow: 0 14px 34px rgba(29, 78, 216, 0.18); overflow: hidden;
+            display: flex; align-items: center; justify-content: center; padding: 12px;
+        }
+        .reveal-img-frame img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; display: block; }
+        .reveal-img-placeholder { text-align: center; color: var(--blue); font-size: 1.25rem; font-weight: 800; line-height: 1.4; padding: 16px; }
+        .reveal-img-placeholder span { display: block; font-size: 3.6rem; margin-bottom: 6px; }
+
+        .reveal-winner { font-size: clamp(2.9rem, 6.2vw, 5rem); font-weight: 900; color: var(--navy); line-height: 1.1; margin-bottom: 14px; }
+        .reveal-era {
+            display: inline-block; align-self: flex-start; background: #e0f2fe; color: #0369a1;
+            border: 2px solid #7dd3fc; border-radius: 14px; padding: 10px 24px;
+            font-size: clamp(1.25rem, 2.3vw, 1.85rem); font-weight: 700; margin-bottom: 32px;
+        }
+        @media (max-width: 820px) { .reveal-era { align-self: center; } }
+        .reveal-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+        @media (max-width: 820px) { .reveal-actions { justify-content: center; } }
+        .reveal-actions button { font-size: 1.2rem; padding: 14px 32px; }
+
+        .summary-box {
+            width: min(96vw, 1520px); max-height: 92vh; overflow-y: auto; background: #f6faff;
+            border: 3px solid var(--blue); border-radius: 24px; padding: 32px 34px;
+            box-shadow: 0 30px 90px rgba(11, 34, 64, 0.48);
+        }
+        .summary-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid var(--border); }
+        .summary-title { font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 900; color: var(--navy); }
+        .summary-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        @media (max-width: 1100px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } }
+        .summary-card {
+            background: #ffffff; border: 2px solid #c6daf2; border-top: 8px solid var(--blue);
+            border-radius: 18px; padding: 20px; min-height: 290px;
+            display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 22px rgba(11, 34, 64, 0.06);
+        }
+        .summary-team { display: inline-block; align-self: flex-start; background: #e6f0ff; color: var(--blue); font-size: 1.2rem; font-weight: 800; padding: 6px 16px; border-radius: 999px; }
+        .summary-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 2px solid #dbeafe; margin: 14px 0 10px; }
+        .summary-name { font-size: clamp(1.6rem, 2.4vw, 2.15rem); font-weight: 900; color: var(--navy); line-height: 1.2; margin-top: 8px; }
+        .summary-era { font-size: 1.05rem; font-weight: 600; color: var(--sky); margin-top: 4px; }
+
+        /* =========================================
+           หน้าแยก: เกม 5 ทีมยิงกัน (3 หัวใจ / ตายสีเทา)
+           ========================================= */
+        .arena-banner {
+            background: linear-gradient(135deg, #0b2240 0%, #1d4ed8 60%, #0284c7 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 18px 26px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 12px 32px rgba(11, 34, 64, 0.22);
+        }
+
+        .arena-status {
+            font-size: clamp(1.15rem, 2vw, 1.55rem);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tag-pill {
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.98rem;
+            font-weight: 700;
+        }
+
+        .tag-pill.shooter { background: #ffffff; color: var(--navy); }
+        .tag-pill.ko { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+
+        .arena-wrap {
+            position: relative;
+        }
+
+        .arena-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 1120px) {
+            .arena-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .fighter-card {
+            position: relative;
+            background: #ffffff;
+            border: 3px solid var(--border);
+            border-top: 10px solid var(--blue);
+            border-radius: 22px;
+            padding: 22px 18px;
+            min-height: 410px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 12px 28px rgba(11, 34, 64, 0.08);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.35s ease;
+        }
+
+        .fighter-card:hover:not(.dead) {
+            transform: translateY(-6px);
+            border-color: var(--cyan);
+            box-shadow: 0 18px 36px rgba(29, 78, 216, 0.2);
+        }
+
+        /* ผู้ยิงที่เลือกอยู่ */
+        .fighter-card.is-shooter {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.22), 0 20px 44px rgba(29, 78, 216, 0.32);
+            background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+        }
+
+        .fighter-card.is-shooter::before {
+            content: 'พร้อมยิง';
+            position: absolute;
+            top: -16px;
+            background: var(--blue);
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 800;
+            padding: 3px 16px;
+            border-radius: 999px;
+            box-shadow: 0 6px 14px rgba(29, 78, 216, 0.35);
+        }
+
+        /* เป้าหมายที่ชี้เมื่อมีผู้ยิงแล้ว */
+        .fighter-card.is-target:hover:not(.dead) {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.22), 0 20px 44px rgba(225, 29, 72, 0.28);
+        }
+
+        /* โดนยิงกระแทก */
+        .fighter-card.hit-shake {
+            animation: hitShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            border-color: var(--danger) !important;
+        }
+
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0) scale(1); }
+            18% { transform: translateX(-14px) rotate(-2deg) scale(1.03); }
+            36% { transform: translateX(14px) rotate(2deg) scale(0.97); }
+            55% { transform: translateX(-9px) rotate(-1deg); }
+            75% { transform: translateX(7px) rotate(1deg); }
+        }
+
+        /* ตายแล้ว -> โทนสีเทา */
+        .fighter-card.dead {
+            filter: grayscale(100%) contrast(0.88) brightness(0.82);
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            border-top-color: #64748b;
+            box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.14);
+            cursor: not-allowed;
+        }
+
+        .fighter-card.dead::after {
+            content: 'ตกรอบ';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-10deg);
+            background: rgba(30, 41, 59, 0.92);
+            color: #f8fafc;
+            font-size: 1.9rem;
+            font-weight: 900;
+            padding: 8px 26px;
+            border-radius: 14px;
+            border: 3px solid #cbd5e1;
+            letter-spacing: 2px;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .fighter-team {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--blue);
+            background: #eff6ff;
+            padding: 5px 16px;
+            border-radius: 999px;
+        }
+
+        .fighter-card.dead .fighter-team {
+            background: #cbd5e1;
+            color: #334155;
+        }
+
+        .fighter-avatar {
+            width: 156px;
+            height: 156px;
+            border-radius: 24px;
+            border: 3px solid #bfdbfe;
+            background: linear-gradient(145deg, #eff6ff 0%, #dbeafe 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 14px 0;
+            box-shadow: 0 10px 24px rgba(11, 34, 64, 0.1);
+        }
+
+        .fighter-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .fighter-avatar-emoji { font-size: 4rem; }
+
+        .fighter-name {
+            font-size: 1.75rem;
+            font-weight: 900;
+            color: var(--navy);
+            line-height: 1.15;
+        }
+
+        .fighter-era {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--sky);
+            margin-top: 4px;
+        }
+
+        .hearts-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .heart {
+            font-size: 2.15rem;
+            line-height: 1;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .heart.alive {
+            color: var(--heart);
+            filter: drop-shadow(0 4px 10px rgba(239, 68, 68, 0.35));
+        }
+
+        .heart.lost {
+            color: #cbd5e1;
+            transform: scale(0.78);
+            opacity: 0.65;
+        }
+
+        /* ลำแสงกระสุนวิ่งข้ามหน้าจอ */
+        .tracer-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        .tracer-beam {
+            position: fixed;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0), #38bdf8 30%, #ffffff 75%, #ef4444 100%);
+            box-shadow: 0 0 22px #38bdf8, 0 0 40px #1d4ed8;
+            transform-origin: left center;
+            animation: beamShoot 0.34s ease-out forwards;
+        }
+
+        @keyframes beamShoot {
+            0% { opacity: 1; filter: brightness(2.2); }
+            100% { opacity: 0; filter: brightness(1); }
+        }
+
+        .screen-flash {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.72);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 145;
+        }
+        .screen-flash.fire { animation: screenFlash 0.28s ease-out forwards; }
+        @keyframes screenFlash { 0% { opacity: 0.75; } 100% { opacity: 0; } }
+
+        body.shake-screen { animation: bodyShake 0.32s ease; }
+        @keyframes bodyShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-8px, 5px); }
+            50% { transform: translate(8px, -5px); }
+            75% { transform: translate(-5px, -3px); }
+        }
+
+        /* บันทึกการยิงล่าสุด */
+        .combat-log {
+            margin-top: 22px;
+            background: #ffffff;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 6px 18px rgba(11, 34, 64, 0.05);
+        }
+
+        .log-main { font-size: 1.25rem; font-weight: 800; color: var(--navy); }
+        .log-sub { font-size: 1rem; font-weight: 600; color: var(--muted); }
+
+        /* หน้าจอผู้ชนะสุดท้าย */
+        .victory-overlay {
+            position: fixed; inset: 0; z-index: 130;
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+            background: radial-gradient(circle at center, rgba(219, 234, 254, 0.94) 0%, rgba(7, 23, 47, 0.88) 100%);
+            backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+        }
+        .victory-overlay.show { opacity: 1; pointer-events: auto; }
+        .victory-box {
+            width: min(92vw, 760px); background: #ffffff; border: 4px solid var(--blue); border-radius: 28px;
+            padding: 44px 36px; text-align: center; box-shadow: 0 32px 90px rgba(7, 23, 47, 0.5);
+        }
+        .victory-badge { display: inline-block; background: var(--blue); color: #ffffff; padding: 8px 28px; border-radius: 999px; font-size: 1.35rem; font-weight: 800; margin-bottom: 16px; }
+        .victory-name { font-size: clamp(2.5rem, 5.5vw, 4.2rem); font-weight: 900; color: var(--navy); line-height: 1.15; margin-bottom: 10px; }
+        .victory-era { font-size: 1.35rem; font-weight: 700; color: var(--sky); margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+<div class="fx-layer" id="fxLayer"></div>
+<div class="tracer-layer" id="tracerLayer"></div>
+<div class="screen-flash" id="screenFlash"></div>
+<div class="backdrop" onclick="exitFocus()"></div>
+
+<!-- =========================================================
+     หน้า 1: หน้าสุ่ม TEDDY RANDOM
+     ========================================================= -->
+<div class="page active" id="pageRandom">
+    <div class="reveal-overlay" id="revealOverlay">
+        <div class="reveal-sunburst"></div>
+        <div class="reveal-box" onclick="event.stopPropagation()">
+            <div class="reveal-banner">
+                <div class="reveal-team-badge" id="revealTeam">ทีม 1</div>
+                <div class="reveal-banner-text">ได้รับชื่อกองทัพ</div>
+            </div>
+            <div class="reveal-body">
+                <div class="reveal-img-frame" id="revealImgFrame"></div>
+                <div class="reveal-info">
+                    <div class="reveal-winner" id="revealWinner">ปืนเมืองแครง</div>
+                    <div class="reveal-era" id="revealEra">ปืนเมืองแครง ดังถึงเมืองข้าง</div>
+                    <div class="reveal-actions">
+                        <button class="btn-primary" id="revealNextBtn" onclick="continueRollFromReveal()">สุ่มทีมถัดไปทันที</button>
+                        <button class="btn-sky" onclick="openSummary()">ดูสรุป 5 ทีม</button>
+                        <button class="btn-danger" onclick="goToGamePage()">ไปหน้าเกมยิงกัน</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="summary-overlay" id="summaryOverlay" onclick="closeSummary()">
+        <div class="summary-box" onclick="event.stopPropagation()">
+            <div class="summary-head">
+                <div class="summary-title">สรุปผลการจัดชื่อทั้ง 5 ทีม</div>
+                <div class="btn-row">
+                    <button class="btn-sky" onclick="copySummary()">คัดลอกสรุป</button>
+                    <button class="btn-danger" onclick="goToGamePage()">เริ่มเกมยิงกัน</button>
+                    <button class="btn-primary" onclick="closeSummary()">ปิดหน้าสรุป</button>
+                </div>
+            </div>
+            <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <header>
+            <div class="brand-wrap">
+                <div class="brand-badge"></div>
+                <h1>TEDDY RANDOM</h1>
+            </div>
+            <div class="btn-row">
+                <button class="btn-primary" id="rollAllBtn" onclick="rollAll()">สุ่มทุกทีม</button>
+                <button class="btn-sky" id="rollNextBtn" onclick="rollNext()">สุ่มทีละทีม</button>
+                <button class="btn-danger" onclick="goToGamePage()">ไปหน้าเกมยิงกัน</button>
+                <button class="btn-ghost" onclick="openSummary()">ดูสรุปผล</button>
+                <button class="btn-ghost" id="soundBtn" onclick="toggleSound()">เสียง: เปิด</button>
+                <button class="btn-ghost" onclick="toggleFocus()">ขยาย/ย่อจอสุ่ม</button>
+                <button class="btn-ghost" onclick="resetRolls()">รีเซ็ต</button>
+            </div>
+        </header>
+
+        <section class="slots-bar" id="slotsBar"></section>
+
+        <section class="case-stage" id="caseStage">
+            <div class="case-meta">
+                <div>
+                    <span id="stageLabel">TEDDY <strong>RANDOM</strong></span>
+                    <span class="tension-pill" id="tensionPill">พร้อมลุย</span>
+                </div>
+                <div class="meta-right">
+                    <span id="progressText">0 / 5</span>
+                    <button class="exit-focus-btn" id="exitFocusBtn" onclick="exitFocus()">ย่อจอ</button>
+                </div>
+            </div>
+            <div class="viewport">
+                <div class="reticle"></div>
+                <div class="center-flash" id="centerFlash"></div>
+                <div class="strip" id="strip"></div>
+            </div>
+        </section>
+
+        <section class="results-grid" id="resultsGrid"></section>
+    </div>
+</div>
+
+<!-- =========================================================
+     หน้า 2: หน้าแยกเล่นเกม 5 ทีมยิงกัน
+     ========================================================= -->
+<div class="page" id="pageGame">
+    <div class="victory-overlay" id="victoryOverlay" onclick="closeVictory()">
+        <div class="victory-box" onclick="event.stopPropagation()">
+            <div class="victory-badge">ผู้ชนะศึกครั้งนี้</div>
+            <div class="victory-name" id="victoryName">ทีม 1 · ปืนสองแคว</div>
+            <div class="victory-era" id="victoryEra">ปืนสองแคว แหมแม่นจัง</div>
+            <div class="btn-row" style="justify-content:center;">
+                <button class="btn-primary" onclick="resetMatch()">เริ่มศึกใหม่ (3 หัวใจ)</button>
+                <button class="btn-ghost" onclick="goToRandomPage()">กลับหน้าสุ่ม</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <header>
+            <div class="brand-wrap">
+                <div class="brand-badge"></div>
+                <h1>ศึก 5 กองทัพยิงกัน</h1>
+            </div>
+            <div class="btn-row">
+                <button class="btn-danger" onclick="randomShot()">สุ่มยิง 1 นัด</button>
+                <button class="btn-sky" onclick="clearShooter()">ยกเลิกคนยิง</button>
+                <button class="btn-ghost" id="soundBtnGame" onclick="toggleSound()">เสียง: เปิด</button>
+                <button class="btn-ghost" onclick="resetMatch()">ฟื้นหัวใจใหม่</button>
+                <button class="btn-primary" onclick="goToRandomPage()">กลับหน้าสุ่ม</button>
+            </div>
+        </header>
+
+        <section class="arena-banner">
+            <div class="arena-status" id="arenaStatus">
+                <span>ขั้นตอนที่ 1: คลิกเลือกทีมที่จะยิง</span>
+            </div>
+            <div class="tag-pill" id="aliveCountPill">รอดชีวิต 5 / 5 ทีม</div>
+        </section>
+
+        <section class="arena-wrap">
+            <div class="arena-grid" id="arenaGrid"></div>
+        </section>
+
+        <section class="combat-log">
+            <div class="log-main" id="logMain">ยังไม่มีการยิง — คลิกที่ทีมผู้ยิง แล้วคลิกที่ทีมเป้าหมาย</div>
+            <div class="log-sub" id="logSub">กติกา: ทีมละ 3 หัวใจ · โดนครบ 3 นัดกลายเป็นสีเทาตกรอบ</div>
+        </section>
+    </div>
+</div>
+
+<script>
+    // ใส่ชื่อไฟล์รูป (เช่น "images/gun1.png") หรือลิงก์รูปในช่อง image ได้เลยครับ
+    const NAME_POOL = [
+        { name: "ปืนสองแคว", era: "ปืนสองแคว แหมแม่นจัง", image: "" },
+        { name: "ปืนวังจันทร์", era: "ปืนวังจันทร์ ลั่นก่อนนับ", image: "" },
+        { name: "ปืนเมืองแครง", era: "ปืนเมืองแครง ดังถึงเมืองข้าง", image: "" },
+        { name: "ปืนควันโขมง", era: "ปืนควันโขมง คนหลงทาง", image: "" },
+        { name: "ปืนลั่นโป้ง", era: "ปืนลั่นโป้ง โอ่งสดุ้ง", image: "" }
+    ];
+
+    const DEFAULT_TEAMS = ["ทีม 1", "ทีม 2", "ทีม 3", "ทีม 4", "ทีม 5"];
+    const WINNER_INDEX = 64;
+    const TOTAL_CARDS = 80;
+    const SPIN_DURATION = 7200;
+    const MAX_HEARTS = 3;
+
+    let assignments = Array(5).fill(null);
+    let hearts = Array(5).fill(MAX_HEARTS);
+    let selectedShooter = null;
+    let isFiring = false;
+    let isSpinning = false;
+    let manualFocus = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let animFrameId = null;
+
+    const slotsBar = document.getElementById("slotsBar");
+    const resultsGrid = document.getElementById("resultsGrid");
+    const summaryGrid = document.getElementById("summaryGrid");
+    const strip = document.getElementById("strip");
+    const caseStage = document.getElementById("caseStage");
+    const centerFlash = document.getElementById("centerFlash");
+    const fxLayer = document.getElementById("fxLayer");
+    const tracerLayer = document.getElementById("tracerLayer");
+    const screenFlash = document.getElementById("screenFlash");
+    const stageLabel = document.getElementById("stageLabel");
+    const tensionPill = document.getElementById("tensionPill");
+    const progressText = document.getElementById("progressText");
+    const exitFocusBtn = document.getElementById("exitFocusBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const soundBtnGame = document.getElementById("soundBtnGame");
+
+    const revealOverlay = document.getElementById("revealOverlay");
+    const revealTeam = document.getElementById("revealTeam");
+    const revealImgFrame = document.getElementById("revealImgFrame");
+    const revealWinner = document.getElementById("revealWinner");
+    const revealEra = document.getElementById("revealEra");
+    const revealNextBtn = document.getElementById("revealNextBtn");
+    const summaryOverlay = document.getElementById("summaryOverlay");
+
+    const pageRandom = document.getElementById("pageRandom");
+    const pageGame = document.getElementById("pageGame");
+    const arenaGrid = document.getElementById("arenaGrid");
+    const arenaStatus = document.getElementById("arenaStatus");
+    const aliveCountPill = document.getElementById("aliveCountPill");
+    const logMain = document.getElementById("logMain");
+    const logSub = document.getElementById("logSub");
+    const victoryOverlay = document.getElementById("victoryOverlay");
+
+    /* =========================================
+       สลับหน้าแยก (หน้าสุ่ม <-> หน้าเกมยิงกัน)
+       ========================================= */
+    function goToGamePage() {
+        revealOverlay.classList.remove("show");
+        closeSummary();
+        document.body.classList.remove("focus-mode");
+        pageRandom.classList.remove("active");
+        pageGame.classList.add("active");
+        renderArena();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToRandomPage() {
+        closeVictory();
+        pageGame.classList.remove("active");
+        pageRandom.classList.add("active");
+        renderResults();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================
+       ระบบเสียง (สุ่ม + เฉลย + ยิงปืน + ล้ม)
+       ========================================= */
+    function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+    }
+
+    function updateSoundButtons() {
+        const label = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+        soundBtn.textContent = label;
+        soundBtnGame.textContent = label;
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        updateSoundButtons();
+        if (soundEnabled) playTick(0.15);
+    }
+
+    function playLaunchWhoosh() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.45, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.Q.value = 2.6;
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.35);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        noise.start(now); noise.stop(now + 0.46);
+    }
+
+    function playTick(progress = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(1280 - progress * 560, now);
+        osc.frequency.exponentialRampToValueAtTime((1280 - progress * 560) * 0.35, now + 0.045);
+        gain.gain.setValueAtTime(0.11 + progress * 0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.055);
+
+        if (progress > 0.72) {
+            const sub = ctx.createOscillator();
+            const subGain = ctx.createGain();
+            sub.type = "sine";
+            sub.frequency.setValueAtTime(115, now);
+            sub.frequency.exponentialRampToValueAtTime(48, now + 0.12);
+            subGain.gain.setValueAtTime(0.22, now);
+            subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            sub.connect(subGain); subGain.connect(ctx.destination);
+            sub.start(now); sub.stop(now + 0.14);
+        }
+    }
+
+    function playLockHit() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.18);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.21);
+    }
+
+    function playRevealFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const boom = ctx.createOscillator();
+        const boomGain = ctx.createGain();
+        boom.type = "sine";
+        boom.frequency.setValueAtTime(175, now);
+        boom.frequency.exponentialRampToValueAtTime(34, now + 0.65);
+        boomGain.gain.setValueAtTime(0.45, now);
+        boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+        boom.connect(boomGain); boomGain.connect(ctx.destination);
+        boom.start(now); boom.stop(now + 0.72);
+
+        const fanfare = [
+            { f: 392.00, t: 0.05, d: 0.22 },
+            { f: 523.25, t: 0.16, d: 0.24 },
+            { f: 659.25, t: 0.28, d: 0.26 },
+            { f: 783.99, t: 0.42, d: 0.95 },
+            { f: 1046.5, t: 0.42, d: 1.15 }
+        ];
+        fanfare.forEach(({ f, t, d }) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            const filter = ctx.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(2800, now + t);
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(f, now + t);
+            g.gain.setValueAtTime(0.001, now + t);
+            g.gain.linearRampToValueAtTime(0.11, now + t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, now + t + d);
+            osc.connect(filter); filter.connect(g); g.connect(ctx.destination);
+            osc.start(now + t); osc.stop(now + t + d + 0.04);
+        });
+    }
+
+    function playGunShot(isFatal = false) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // เสียงดินปืน/ระเบิด (Noise burst)
+        const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.36, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.09));
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(isFatal ? 1600 : 2800, now);
+        filter.frequency.exponentialRampToValueAtTime(240, now + 0.34);
+
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.55, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        noise.connect(filter); filter.connect(nGain); nGain.connect(ctx.destination);
+        noise.start(now); noise.stop(now + 0.37);
+
+        // เสียงกระแทกทุ้ม
+        const punch = ctx.createOscillator();
+        const pGain = ctx.createGain();
+        punch.type = "sine";
+        punch.frequency.setValueAtTime(isFatal ? 165 : 195, now);
+        punch.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+        pGain.gain.setValueAtTime(0.45, now);
+        pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        punch.connect(pGain); pGain.connect(ctx.destination);
+        punch.start(now); punch.stop(now + 0.4);
+
+        // ถ้าตกรอบ เพิ่มเสียงแตก/ดับ
+        if (isFatal) {
+            const ko = ctx.createOscillator();
+            const kGain = ctx.createGain();
+            ko.type = "sawtooth";
+            ko.frequency.setValueAtTime(310, now + 0.14);
+            ko.frequency.exponentialRampToValueAtTime(68, now + 0.65);
+            kGain.gain.setValueAtTime(0.18, now + 0.14);
+            kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+            ko.connect(kGain); kGain.connect(ctx.destination);
+            ko.start(now + 0.14); ko.stop(now + 0.7);
+        }
+    }
+
+    function burstSparksAt(x, y, count = 34, colors = ["#ef4444", "#38bdf8", "#1d4ed8", "#ffffff"]) {
+        for (let i = 0; i < count; i++) {
+            const el = document.createElement("div");
+            el.className = "spark";
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+            const dist = 120 + Math.random() * 340;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.background = colors[i % colors.length];
+            el.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+            el.style.setProperty("--dy", `${Math.sin(angle) * dist - 40}px`);
+            el.style.setProperty("--rot", `${(Math.random() - 0.5) * 640}deg`);
+            fxLayer.appendChild(el);
+            setTimeout(() => el.remove(), 1450);
+        }
+    }
+
+    /* =========================================
+       ส่วนหน้าสุ่ม (TEDDY RANDOM)
+       ========================================= */
+    function enterFocus() { document.body.classList.add("focus-mode"); }
+    function exitFocus() {
+        if (isSpinning) return;
+        manualFocus = false;
+        document.body.classList.remove("focus-mode");
+    }
+    function toggleFocus() {
+        if (isSpinning) return;
+        manualFocus = !document.body.classList.contains("focus-mode");
+        document.body.classList.toggle("focus-mode", manualFocus);
+    }
+
+    function openSummary() { renderSummary(); summaryOverlay.classList.add("show"); }
+    function closeSummary() { summaryOverlay.classList.remove("show"); }
+    function closeVictory() { victoryOverlay.classList.remove("show"); }
+
+    document.addEventListener("keydown", (e) => {
+        if (pageGame.classList.contains("active")) {
+            if (e.key === "Escape") { closeVictory(); clearShooter(); }
+            return;
+        }
+        if (summaryOverlay.classList.contains("show")) { if (e.key === "Escape") closeSummary(); return; }
+        if (revealOverlay.classList.contains("show")) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); continueRollFromReveal(); }
+            else if (e.key === "Escape") {
+                revealOverlay.classList.remove("show"); isSpinning = false; setButtonsDisabled(false);
+                if (!manualFocus) document.body.classList.remove("focus-mode");
+            }
+        } else if (e.key === "Escape") { exitFocus(); }
+    });
+
+    function initInputs() {
+        slotsBar.innerHTML = DEFAULT_TEAMS.map((def, i) => `
+            <div class="slot-input-box">
+                <label for="teamInput${i}">ช่องที่ ${i + 1}</label>
+                <input id="teamInput${i}" type="text" value="${def}" oninput="renderResults()">
+            </div>
+        `).join("");
+    }
+
+    function getTeamLabels() {
+        return Array.from({ length: 5 }, (_, i) => {
+            const val = document.getElementById(`teamInput${i}`).value.trim();
+            return val || `ทีม ${i + 1}`;
+        });
+    }
+
+    function getTeamArmy(i) {
+        return assignments[i] || NAME_POOL[i % NAME_POOL.length];
+    }
+
+    function getAvailablePool() {
+        const usedNames = new Set(assignments.filter(Boolean).map(item => item.name));
+        const unused = NAME_POOL.filter(item => !usedNames.has(item.name));
+        return unused.length > 0 ? unused : NAME_POOL;
+    }
+
+    function getCardStep() { return document.body.classList.contains("focus-mode") ? 354 : 246; }
+
+    function renderIdleStrip() {
+        const preview = Array.from({ length: 14 }, (_, i) => NAME_POOL[i % NAME_POOL.length]);
+        strip.style.transition = "none"; strip.style.transform = "translateX(0px)";
+        strip.innerHTML = preview.map(item => `
+            <div class="skin-card">
+                ${item.image ? `<img class="skin-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}
+                <div class="skin-name">${escapeHtml(item.name)}</div>
+                <div class="skin-era">${escapeHtml(item.era)}</div>
+            </div>
+        `).join("");
+    }
+
+    function renderResults() {
+        const labels = getTeamLabels();
+        resultsGrid.innerHTML = labels.map((label, i) => {
+            const picked = assignments[i];
+            const thumbHtml = picked && picked.image ? `<img class="result-thumb" src="${escapeHtml(picked.image)}" alt="${escapeHtml(picked.name)}">` : "";
+            return `
+                <div class="result-card ${picked ? "done" : ""}">
+                    <div class="result-head"><div class="result-team">${escapeHtml(label)}</div>${thumbHtml}</div>
+                    <div>
+                        <div class="result-rolled ${picked ? "" : "empty"}">${picked ? escapeHtml(picked.name) : "รอสุ่ม"}</div>
+                        <div class="result-sub">${picked ? escapeHtml(picked.era) : ""}</div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+        progressText.textContent = `${assignments.filter(Boolean).length} / 5`;
+    }
+
+    function renderSummary() {
+        const labels = getTeamLabels();
+        summaryGrid.innerHTML = labels.map((label, i) => {
+            const picked = assignments[i];
+            const imgHtml = picked && picked.image ? `<img class="summary-thumb" src="${escapeHtml(picked.image)}" alt="${escapeHtml(picked.name)}">` : "";
+            return `
+                <div class="summary-card">
+                    <div class="summary-team">${escapeHtml(label)}</div>
+                    ${imgHtml}
+                    <div>
+                        <div class="summary-name">${picked ? escapeHtml(picked.name) : "ยังไม่ได้สุ่ม"}</div>
+                        <div class="summary-era">${picked ? escapeHtml(picked.era) : ""}</div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function copySummary() {
+        const labels = getTeamLabels();
+        const text = labels.map((label, i) => `${label}: ${assignments[i] ? assignments[i].name : "ยังไม่ได้สุ่ม"}`).join("\n");
+        navigator.clipboard.writeText(text);
+    }
+
+    function showReveal(teamLabel, winner) {
+        revealTeam.textContent = teamLabel; revealWinner.textContent = winner.name; revealEra.textContent = winner.era;
+        revealImgFrame.innerHTML = winner.image
+            ? `<img src="${escapeHtml(winner.image)}" alt="${escapeHtml(winner.name)}">`
+            : `<div class="reveal-img-placeholder"><span>🎯</span>${escapeHtml(winner.name)}</div>`;
+        const hasMore = assignments.some(x => x === null);
+        revealNextBtn.textContent = hasMore ? "สุ่มทีมถัดไปทันที" : "ดูสรุปผลทั้งหมด";
+        revealOverlay.classList.add("show");
+        burstSparksAt(window.innerWidth / 2, window.innerHeight / 2, 54, ["#1d4ed8", "#0284c7", "#38bdf8", "#93c5fd", "#ffffff"]);
+        playRevealFanfare();
+    }
+
+    function continueRollFromReveal() {
+        revealOverlay.classList.remove("show");
+        const nextIdx = assignments.findIndex(x => x === null);
+        if (nextIdx !== -1) {
+            setTimeout(() => spinOne(nextIdx), 180);
+        } else {
+            isSpinning = false; setButtonsDisabled(false);
+            tensionPill.textContent = "ครบ 5 ทีม"; tensionPill.classList.remove("hot");
+            stageLabel.innerHTML = `ครบทั้ง <strong>5 ทีม</strong> แล้ว`;
+            if (!manualFocus) setTimeout(() => document.body.classList.remove("focus-mode"), 200);
+            setTimeout(() => openSummary(), 320);
+        }
+    }
+
+    function easeOutQuint(t) { return 1 - Math.pow(1 - t, 5); }
+
+    function spinOne(slotIndex) {
+        ensureAudio();
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        isSpinning = true; setButtonsDisabled(true); enterFocus(); caseStage.classList.add("spinning"); exitFocusBtn.disabled = true;
+
+        const labels = getTeamLabels();
+        const pool = getAvailablePool();
+        const winner = pool[Math.floor(Math.random() * pool.length)];
+        const items = Array.from({ length: TOTAL_CARDS }, (_, idx) => idx === WINNER_INDEX ? winner : NAME_POOL[Math.floor(Math.random() * NAME_POOL.length)]);
+
+        strip.style.transition = "none"; strip.style.transform = "translateX(0px)";
+        strip.innerHTML = items.map((item, idx) => `
+            <div class="skin-card" data-idx="${idx}">
+                ${item.image ? `<img class="skin-thumb" src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}
+                <div class="skin-name">${escapeHtml(item.name)}</div>
+                <div class="skin-era">${escapeHtml(item.era)}</div>
+            </div>
+        `).join("");
+
+        const cardEls = Array.from(strip.querySelectorAll(".skin-card"));
+        stageLabel.innerHTML = `กำลังสุ่มให้ <strong>${escapeHtml(labels[slotIndex])}</strong>`;
+        tensionPill.textContent = "กำลังพุ่ง"; tensionPill.classList.remove("hot");
+        playLaunchWhoosh();
+
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            const cardStep = getCardStep();
+            const viewportCenter = strip.parentElement.clientWidth / 2;
+            const jitter = (Math.random() - 0.5) * 90;
+            const targetX = -(WINNER_INDEX * cardStep + cardStep / 2 - viewportCenter + jitter);
+            const startTime = performance.now();
+            let lastCenterIdx = -1;
+
+            function step(now) {
+                const t = Math.min((now - startTime) / SPIN_DURATION, 1);
+                const currentX = targetX * easeOutQuint(t);
+                strip.style.transform = `translateX(${currentX}px)`;
+
+                if (t > 0.72) { tensionPill.textContent = "ลุ้นขั้นสุด!"; tensionPill.classList.add("hot"); }
+                else if (t > 0.35) { tensionPill.textContent = "เริ่มชะลอ"; }
+
+                const centerIdx = Math.floor((viewportCenter - currentX) / cardStep);
+                if (centerIdx !== lastCenterIdx && centerIdx >= 0 && centerIdx < cardEls.length) {
+                    if (lastCenterIdx >= 0 && cardEls[lastCenterIdx]) cardEls[lastCenterIdx].classList.remove("active-pass");
+                    cardEls[centerIdx].classList.add("active-pass");
+                    playTick(t);
+                    lastCenterIdx = centerIdx;
+                }
+
+                if (t < 1) {
+                    animFrameId = requestAnimationFrame(step);
+                } else {
+                    caseStage.classList.remove("spinning");
+                    tensionPill.textContent = "ล็อกเป้า!"; tensionPill.classList.remove("hot");
+                    if (cardEls[WINNER_INDEX]) cardEls[WINNER_INDEX].classList.add("winner-lock");
+                    centerFlash.classList.remove("hit"); void centerFlash.offsetWidth; centerFlash.classList.add("hit");
+                    playLockHit();
+                    burstSparksAt(window.innerWidth / 2, window.innerHeight / 2, 24, ["#1d4ed8", "#38bdf8", "#ffffff"]);
+                    assignments[slotIndex] = winner;
+                    renderResults();
+                    stageLabel.innerHTML = `<strong>${escapeHtml(labels[slotIndex])}</strong> ได้ <strong>${escapeHtml(winner.name)}</strong>`;
+                    exitFocusBtn.disabled = false;
+                    setTimeout(() => showReveal(labels[slotIndex], winner), 850);
+                }
+            }
+            animFrameId = requestAnimationFrame(step);
+        }));
+    }
+
+    function rollNext() { if (!isSpinning) { const i = assignments.findIndex(x => x === null); if (i !== -1) spinOne(i); } }
+    function rollAll() { if (!isSpinning) { const i = assignments.findIndex(x => x === null); if (i !== -1) spinOne(i); } }
+
+    function resetRolls() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        if (isSpinning && !revealOverlay.classList.contains("show")) return;
+        revealOverlay.classList.remove("show"); closeSummary(); caseStage.classList.remove("spinning");
+        assignments = Array(5).fill(null); isSpinning = false; manualFocus = false;
+        document.body.classList.remove("focus-mode");
+        tensionPill.textContent = "พร้อมลุย"; tensionPill.classList.remove("hot");
+        stageLabel.innerHTML = `TEDDY <strong>RANDOM</strong>`;
+        setButtonsDisabled(false); renderIdleStrip(); renderResults();
+    }
+
+    function setButtonsDisabled(disabled) {
+        const allDone = assignments.every(Boolean);
+        document.getElementById("rollAllBtn").disabled = disabled || allDone;
+        document.getElementById("rollNextBtn").disabled = disabled || allDone;
+    }
+
+    /* =========================================
+       ส่วนหน้าเกม 5 ทีมยิงกัน
+       ========================================= */
+    function renderArena() {
+        const labels = getTeamLabels();
+        const aliveIndices = hearts.map((h, i) => (h > 0 ? i : -1)).filter(i => i !== -1);
+        aliveCountPill.textContent = `รอดชีวิต ${aliveIndices.length} / 5 ทีม`;
+
+        if (selectedShooter !== null && hearts[selectedShooter] <= 0) {
+            selectedShooter = null;
+        }
+
+        if (aliveIndices.length <= 1) {
+            arenaStatus.innerHTML = `<span class="tag-pill shooter">จบการรบ</span>`;
+        } else if (selectedShooter === null) {
+            arenaStatus.innerHTML = `<span>ขั้นตอนที่ 1: คลิกเลือกทีมที่จะยิง</span>`;
+        } else {
+            arenaStatus.innerHTML = `
+                <span class="tag-pill shooter">ผู้ยิง: ${escapeHtml(labels[selectedShooter])}</span>
+                <span>➔ คลิกทีมเป้าหมายเพื่อยิง</span>
+            `;
+        }
+
+        arenaGrid.innerHTML = labels.map((label, i) => {
+            const hp = hearts[i];
+            const isDead = hp <= 0;
+            const isShooter = selectedShooter === i && !isDead;
+            const isTarget = selectedShooter !== null && selectedShooter !== i && !isDead;
+            const army = getTeamArmy(i);
+
+            const avatarHtml = army.image
+                ? `<img src="${escapeHtml(army.image)}" alt="${escapeHtml(army.name)}">`
+                : `<div class="fighter-avatar-emoji">⚔️</div>`;
+
+            const heartsHtml = Array.from({ length: MAX_HEARTS }, (_, hIdx) =>
+                `<span class="heart ${hIdx < hp ? "alive" : "lost"}">♥</span>`
+            ).join("");
+
+            return `
+                <div class="fighter-card ${isDead ? "dead" : ""} ${isShooter ? "is-shooter" : ""} ${isTarget ? "is-target" : ""}"
+                     data-fighter="${i}" onclick="handleFighterClick(${i})">
+                    <div class="fighter-team">${escapeHtml(label)}</div>
+                    <div class="fighter-avatar">${avatarHtml}</div>
+                    <div>
+                        <div class="fighter-name">${escapeHtml(army.name)}</div>
+                        <div class="fighter-era">${escapeHtml(army.era)}</div>
+                    </div>
+                    <div class="hearts-row">${heartsHtml}</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function clearShooter() {
+        selectedShooter = null;
+        renderArena();
+    }
+
+    function handleFighterClick(index) {
+        if (isFiring || hearts[index] <= 0) return;
+
+        if (selectedShooter === null) {
+            selectedShooter = index;
+            renderArena();
+            return;
+        }
+
+        if (selectedShooter === index) {
+            selectedShooter = null;
+            renderArena();
+            return;
+        }
+
+        fireAt(selectedShooter, index);
+    }
+
+    function randomShot() {
+        if (isFiring) return;
+        const alive = hearts.map((h, i) => (h > 0 ? i : -1)).filter(i => i !== -1);
+        if (alive.length <= 1) return;
+
+        const shooter = selectedShooter !== null && hearts[selectedShooter] > 0
+            ? selectedShooter
+            : alive[Math.floor(Math.random() * alive.length)];
+
+        const targets = alive.filter(i => i !== shooter);
+        const target = targets[Math.floor(Math.random() * targets.length)];
+        fireAt(shooter, target);
+    }
+
+    function shootTracer(fromEl, toEl) {
+        if (!fromEl || !toEl) return;
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+        const x1 = r1.left + r1.width / 2;
+        const y1 = r1.top + r1.height / 2;
+        const x2 = r2.left + r2.width / 2;
+        const y2 = r2.top + r2.height / 2;
+
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+        const beam = document.createElement("div");
+        beam.className = "tracer-beam";
+        beam.style.left = `${x1}px`;
+        beam.style.top = `${y1}px`;
+        beam.style.width = `${dist}px`;
+        beam.style.transform = `rotate(${angle}deg)`;
+        tracerLayer.appendChild(beam);
+        setTimeout(() => beam.remove(), 380);
+        return { x2, y2 };
+    }
+
+    function fireAt(shooterIdx, targetIdx) {
+        ensureAudio();
+        isFiring = true;
+
+        const labels = getTeamLabels();
+        const fromEl = arenaGrid.querySelector(`[data-fighter="${shooterIdx}"]`);
+        const toEl = arenaGrid.querySelector(`[data-fighter="${targetIdx}"]`);
+        const hitPos = shootTracer(fromEl, toEl);
+
+        // แฟลชและสั่นหน้าจอ
+        screenFlash.classList.remove("fire");
+        void screenFlash.offsetWidth;
+        screenFlash.classList.add("fire");
+
+        document.body.classList.remove("shake-screen");
+        void document.body.offsetWidth;
+        document.body.classList.add("shake-screen");
+
+        const nextHp = Math.max(0, hearts[targetIdx] - 1);
+        const isFatal = nextHp === 0;
+        playGunShot(isFatal);
+
+        setTimeout(() => {
+            hearts[targetIdx] = nextHp;
+            if (hitPos) {
+                burstSparksAt(hitPos.x2, hitPos.y2, isFatal ? 46 : 24, isFatal ? ["#475569", "#94a3b8", "#ef4444", "#ffffff"] : ["#ef4444", "#38bdf8", "#ffffff"]);
+            }
+            renderArena();
+
+            const hitCard = arenaGrid.querySelector(`[data-fighter="${targetIdx}"]`);
+            if (hitCard) {
+                hitCard.classList.remove("hit-shake");
+                void hitCard.offsetWidth;
+                hitCard.classList.add("hit-shake");
+            }
+
+            if (isFatal) {
+                logMain.textContent = `${labels[shooterIdx]} ยิง ${labels[targetIdx]} ตกรอบ! (เหลือ 0 หัวใจ)`;
+                logSub.textContent = `${getTeamArmy(targetIdx).name} กลายเป็นสีเทาเรียบร้อย`;
+            } else {
+                logMain.textContent = `${labels[shooterIdx]} ยิงใส่ ${labels[targetIdx]}!`;
+                logSub.textContent = `${labels[targetIdx]} เหลือ ${nextHp} หัวใจ`;
+            }
+
+            // สลับผู้ยิงไปทีมถัดไปที่ยังมีชีวิตให้เล่นลื่นๆ
+            const alive = hearts.map((h, i) => (h > 0 ? i : -1)).filter(i => i !== -1);
+            if (alive.length === 1) {
+                const winnerIdx = alive[0];
+                const army = getTeamArmy(winnerIdx);
+                selectedShooter = null;
+                setTimeout(() => {
+                    document.getElementById("victoryName").textContent = `${labels[winnerIdx]} · ${army.name}`;
+                    document.getElementById("victoryEra").textContent = army.era;
+                    victoryOverlay.classList.add("show");
+                    playRevealFanfare();
+                    burstSparksAt(window.innerWidth / 2, window.innerHeight / 2, 60, ["#1d4ed8", "#38bdf8", "#0284c7", "#ffffff"]);
+                }, 480);
+            } else {
+                const nextShooter = alive.find(i => i > shooterIdx) ?? alive[0];
+                selectedShooter = nextShooter;
+                renderArena();
+            }
+
+            isFiring = false;
+        }, 140);
+    }
+
+    function resetMatch() {
+        hearts = Array(5).fill(MAX_HEARTS);
+        selectedShooter = null;
+        isFiring = false;
+        closeVictory();
+        logMain.textContent = "เริ่มศึกใหม่ — คลิกที่ทีมผู้ยิง แล้วคลิกที่ทีมเป้าหมาย";
+        logSub.textContent = "กติกา: ทีมละ 3 หัวใจ · โดนครบ 3 นัดกลายเป็นสีเทาตกรอบ";
+        renderArena();
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement("div");
+        div.textContent = str;
+        return div.innerHTML;
+    }
+
+    initInputs();
+    renderIdleStrip();
+    renderResults();
+    renderArena();
+    updateSoundButtons();
+</script>
+</body>
+</html>

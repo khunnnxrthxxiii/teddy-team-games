@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEDDY TEAM — แฟนพันธุ์แท้ 3x3</title>
+  <style>
+    :root {
+      --bg: #f4f8fd;
+      --white: #ffffff;
+      --navy: #0a2d5c;
+      --blue: #1562c7;
+      --sky: #38bdf8;
+      --text: #081e3b;
+      --muted: #5a7391;
+      --line: rgba(10, 45, 92, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 70%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 24px 24px;
+    }
+
+    .app {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: var(--blue);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .file-label {
+      appearance: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active, .file-label:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue), var(--sky));
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+
+    .btn-answer {
+      background: transparent;
+      color: var(--navy);
+      border-color: var(--blue);
+    }
+
+    .btn-answer:hover:not(:disabled) { background: rgba(56, 189, 248, 0.14); }
+
+    .btn-ghost {
+      background: var(--white);
+      color: var(--navy);
+      border-color: var(--line);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--sky);
+      color: var(--blue);
+    }
+
+    .btn-toggle.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] { display: none; }
+
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stage-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .stage-tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 6px 2px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .stage-tab.active {
+      color: var(--blue);
+      border-bottom-color: var(--sky);
+    }
+
+    .stage-tab.cleared::after {
+      content: " ✓";
+      font-size: 12px;
+      color: var(--sky);
+    }
+
+    .stage-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 28px;
+      align-items: center;
+      min-height: 0;
+    }
+
+    .app.focus-mode header,
+    .app.focus-mode .stage-bar {
+      padding-top: 4px;
+      padding-bottom: 8px;
+    }
+
+    .app.focus-mode .stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .app.focus-mode .panel {
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+
+    .board-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .board {
+      position: relative;
+      width: min(100%, calc(100vh - 185px));
+      aspect-ratio: 1 / 1;
+      background: #dcebfa;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .app.focus-mode .board {
+      width: min(100%, calc(100vh - 135px));
+    }
+
+    .tile {
+      position: relative;
+      overflow: hidden;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    .tile .cover {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, #082347 0%, var(--navy) 55%, var(--blue) 100%);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 2;
+    }
+
+    .tile:hover:not(.revealed) .cover {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--blue) 68%, #2898e6 100%);
+    }
+
+    .tile .num {
+      font-size: clamp(40px, 7.5vw, 84px);
+      font-weight: 900;
+      line-height: 1;
+      color: #ffffff;
+    }
+
+    .tile .tag {
+      margin-top: 8px;
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .tile.rolling .cover {
+      background: var(--sky);
+      transform: scale(0.96);
+    }
+
+    .tile.rolling .num {
+      color: var(--navy);
+    }
+
+    .tile.revealed .cover {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tile.revealed .reclose-badge {
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .tile.revealed:hover .reclose-badge {
+      opacity: 1;
+    }
+
+    .reclose-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 3;
+      background: rgba(10, 45, 92, 0.85);
+      color: #e0f2fe;
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .piece-img {
+      position: absolute;
+      inset: 0;
+      background-repeat: no-repeat;
+      background-size: 300% 300%;
+      z-index: 1;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+      align-self: stretch;
+      justify-content: center;
+    }
+
+    @media (max-width: 920px) {
+      .panel {
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 18px;
+      }
+    }
+
+    .panel h2 {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      padding: 6px 2px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .field-input { font-weight: 700; }
+
+    .field-textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.5;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      outline: none;
+      border-bottom-color: var(--sky);
+    }
+
+    .roll-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .roll-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .roll-value {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--blue);
+      line-height: 1;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-row strong {
+      color: var(--navy);
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+
+    .tile-ctrl {
+      padding: 8px 0;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--navy);
+      justify-content: center;
+    }
+
+    .tile-ctrl.is-open {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .history {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 22px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    /* เฉลยเต็มจอ: ภาพใหญ่เด่นด้านบน รายละเอียดอยู่ด้านล่าง */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 40% at 50% 0%, rgba(56, 189, 248, 0.22), transparent 70%),
+        linear-gradient(180deg, #ffffff 0%, #eaf4fc 100%);
+      display: none;
+      flex-direction: column;
+      padding: 18px 28px 24px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .answer-screen {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .answer-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .answer-topbar-left {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .answer-stage-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .answer-hero {
+      flex: 1;
+      min-height: 300px;
+      max-height: calc(100vh - 285px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .answer-hero img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .answer-bottom {
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.85fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .answer-hero { max-height: 50vh; }
+      .answer-bottom { grid-template-columns: 1fr; }
+    }
+
+    .answer-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .answer-title {
+      font-size: clamp(26px, 3.4vw, 42px);
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.18;
+    }
+
+    .answer-desc {
+      font-size: clamp(16px, 1.8vw, 22px);
+      line-height: 1.6;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
+    .answer-edit {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 20px;
+      border-left: 1px solid var(--line);
+    }
+
+    @media (max-width: 880px) {
+      .answer-edit {
+        border-left: none;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 14px;
+      }
+    }
+
+    .answer-edit.hidden { display: none; }
+
+    .answer-edit-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--blue);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="brand">
+        <span class="badge">TEDDY TEAM</span>
+        <h1 id="headerTitle">ด่านที่ 1</h1>
+      </div>
+
+      <div class="controls">
+        <a class="btn-ghost" href="./index.html" style="text-decoration:none;">หน้าหลัก</a>
+        <label class="file-label btn-ghost" for="imageInput">อัปโหลดภาพ</label>
+        <input type="file" id="imageInput" accept="image/*" />
+        <button class="btn-primary" id="randomBtn">สุ่มเปิดช่อง</button>
+        <button class="btn-answer" id="answerBtn">เฉลย</button>
+        <button class="btn-ghost btn-toggle" id="soundBtn">เสียง: เปิด</button>
+        <button class="btn-ghost btn-toggle" id="focusBtn">เด่นจิ๊กซอ</button>
+        <button class="btn-ghost" id="fullscreenBtn">เต็มจอ</button>
+        <button class="btn-ghost" id="revealAllBtn">เปิดทั้งหมด</button>
+        <button class="btn-ghost" id="resetStageBtn">รีเซ็ต</button>
+      </div>
+    </header>
+
+    <div class="stage-bar">
+      <div class="stage-tabs" id="stageTabs"></div>
+      <div class="stage-actions">
+        <button class="btn-ghost" id="addStageBtn">+ เพิ่มด่าน</button>
+        <button class="btn-ghost" id="removeStageBtn">ลบด่านนี้</button>
+      </div>
+    </div>
+
+    <main class="stage">
+      <section class="board-wrap">
+        <div class="board" id="board"></div>
+      </section>
+
+      <aside class="panel">
+        <div>
+          <h2>ชื่อด่าน</h2>
+          <input type="text" class="field-input" id="stageTitleInput" maxlength="60" placeholder="ด่านที่ 1" />
+        </div>
+        <div>
+          <h2>คำเฉลย</h2>
+          <input type="text" class="field-input" id="answerTitleInput" maxlength="100" placeholder="ใส่คำเฉลย" />
+        </div>
+        <div>
+          <h2>รายละเอียด</h2>
+          <textarea class="field-textarea" id="answerDescInput" placeholder="รายละเอียดหรือเกร็ดความรู้..."></textarea>
+        </div>
+
+        <div class="roll-line">
+          <span class="roll-label">ล่าสุด</span>
+          <span class="roll-value" id="rollValue">-</span>
+        </div>
+
+        <div class="stat-row">
+          <span>เปิดแล้ว</span>
+          <strong id="progressText">0 / 9</strong>
+        </div>
+
+        <div>
+          <h2>เปิด / ปิดรายช่อง</h2>
+          <div class="quick-grid" id="quickGrid"></div>
+        </div>
+
+        <div>
+          <h2>ลำดับ</h2>
+          <div class="history" id="history"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="answerModal">
+    <div class="answer-screen">
+      <div class="answer-topbar">
+        <div class="answer-topbar-left">
+          <span class="badge">TEDDY TEAM</span>
+          <span class="answer-stage-label" id="answerStageBadge">ด่านที่ 1</span>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="toggleEditBtn">แก้คำเฉลย</button>
+          <button class="btn-ghost" id="closeAnswerBtn">กลับหน้าจิ๊กซอ</button>
+          <button class="btn-primary" id="nextStageBtn">ไปด่านถัดไป</button>
+        </div>
+      </div>
+
+      <div class="answer-hero">
+        <img id="answerImage" src="" alt="ภาพเฉลยเต็มจอ" />
+      </div>
+
+      <div class="answer-bottom">
+        <div class="answer-copy">
+          <div class="answer-title" id="answerTitleDisplay">เฉลยด่านที่ 1</div>
+          <div class="answer-desc" id="answerDescDisplay"></div>
+        </div>
+
+        <div class="answer-edit hidden" id="answerEditBox">
+          <div class="answer-edit-label">แก้ไขคำเฉลย</div>
+          <input type="text" class="field-input" id="modalTitleInput" placeholder="ชื่อเฉลย" />
+          <textarea class="field-textarea" id="modalDescInput" placeholder="รายละเอียดคำเฉลย"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_TILES = 9;
+    const appEl = document.getElementById("app");
+    const headerTitleEl = document.getElementById("headerTitle");
+    const stageTabsEl = document.getElementById("stageTabs");
+    const stageTitleInput = document.getElementById("stageTitleInput");
+    const answerTitleInput = document.getElementById("answerTitleInput");
+    const answerDescInput = document.getElementById("answerDescInput");
+    const boardEl = document.getElementById("board");
+    const quickGridEl = document.getElementById("quickGrid");
+    const imageInput = document.getElementById("imageInput");
+    const randomBtn = document.getElementById("randomBtn");
+    const answerBtn = document.getElementById("answerBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const focusBtn = document.getElementById("focusBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const revealAllBtn = document.getElementById("revealAllBtn");
+    const resetStageBtn = document.getElementById("resetStageBtn");
+    const addStageBtn = document.getElementById("addStageBtn");
+    const removeStageBtn = document.getElementById("removeStageBtn");
+    const rollValueEl = document.getElementById("rollValue");
+    const progressTextEl = document.getElementById("progressText");
+    const historyEl = document.getElementById("history");
+
+    const answerModal = document.getElementById("answerModal");
+    const answerImageEl = document.getElementById("answerImage");
+    const answerStageBadgeEl = document.getElementById("answerStageBadge");
+    const answerTitleDisplayEl = document.getElementById("answerTitleDisplay");
+    const answerDescDisplayEl = document.getElementById("answerDescDisplay");
+    const answerEditBox = document.getElementById("answerEditBox");
+    const toggleEditBtn = document.getElementById("toggleEditBtn");
+    const modalTitleInput = document.getElementById("modalTitleInput");
+    const modalDescInput = document.getElementById("modalDescInput");
+    const closeAnswerBtn = document.getElementById("closeAnswerBtn");
+    const nextStageBtn = document.getElementById("nextStageBtn");
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTickSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(560, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    function playOpenSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = now + i * 0.055;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.26);
+      });
+    }
+
+    function playCloseSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playRevealFanfare() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chord = [440, 554.37, 659.25, 880];
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = now + i * 0.07;
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.1, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.58);
+      });
+    }
+
+    function createDefaultImageDataUrl(stageNumber) {
+      const c = document.createElement("canvas");
+      c.width = 900;
+      c.height = 900;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 900, 900);
+      grad.addColorStop(0, "#0a2d5c");
+      grad.addColorStop(0.55, "#1562c7");
+      grad.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 900, 900);
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(48, 48, 804, 804);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 84px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`0${stageNumber}`, 450, 440);
+
+      ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+      ctx.font = "700 26px system-ui, sans-serif";
+      ctx.fillText("TEDDY TEAM", 450, 505);
+
+      return c.toDataURL("image/png");
+    }
+
+    function createStage(number) {
+      return {
+        name: `ด่านที่ ${number}`,
+        answerTitle: `เฉลยด่านที่ ${number}`,
+        answerDesc: "",
+        image: createDefaultImageDataUrl(number),
+        revealed: new Set(),
+        order: [],
+        lastRoll: "-"
+      };
+    }
+
+    let stages = [createStage(1), createStage(2), createStage(3)];
+    let currentStageIdx = 0;
+    let isRolling = false;
+    let focusMode = false;
+    let isEditingAnswer = false;
+
+    function getStage() {
+      return stages[currentStageIdx];
+    }
+
+    function renderStageTabs() {
+      stageTabsEl.innerHTML = "";
+      stages.forEach((st, idx) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "stage-tab";
+        if (idx === currentStageIdx) tab.classList.add("active");
+        if (st.revealed.size === TOTAL_TILES) tab.classList.add("cleared");
+        tab.textContent = st.name;
+        tab.addEventListener("click", () => {
+          if (isRolling) return;
+          switchStage(idx);
+        });
+        stageTabsEl.appendChild(tab);
+      });
+      removeStageBtn.disabled = stages.length <= 1 || isRolling;
+    }
+
+    function switchStage(idx) {
+      currentStageIdx = idx;
+      answerModal.classList.remove("open");
+      buildBoard();
+      renderStageTabs();
+    }
+
+    function buildBoard() {
+      const st = getStage();
+      headerTitleEl.textContent = st.name;
+      stageTitleInput.value = st.name;
+      answerTitleInput.value = st.answerTitle;
+      answerDescInput.value = st.answerDesc;
+      rollValueEl.textContent = st.lastRoll;
+
+      boardEl.innerHTML = "";
+      quickGridEl.innerHTML = "";
+
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        const num = i + 1;
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "tile";
+        if (st.revealed.has(i)) tile.classList.add("revealed");
+        tile.setAttribute("aria-label", `จิ๊กซอช่องที่ ${num}`);
+
+        const piece = document.createElement("div");
+        piece.className = "piece-img";
+        piece.style.backgroundImage = `url("${st.image}")`;
+        piece.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+
+        const cover = document.createElement("div");
+        cover.className = "cover";
+        cover.innerHTML = `<span class="num">${num}</span><span class="tag">TEDDY</span>`;
+
+        const reclose = document.createElement("span");
+        reclose.className = "reclose-badge";
+        reclose.textContent = "ปิด";
+
+        tile.appendChild(piece);
+        tile.appendChild(cover);
+        tile.appendChild(reclose);
+
+        tile.addEventListener("click", () => {
+          if (isRolling) return;
+          toggleTile(i);
+        });
+
+        boardEl.appendChild(tile);
+
+        const ctrl = document.createElement("button");
+        ctrl.type = "button";
+        ctrl.className = "tile-ctrl";
+        if (st.revealed.has(i)) ctrl.classList.add("is-open");
+        ctrl.textContent = String(num);
+        ctrl.addEventListener("click", () => {
+          if (isRolling) return;
+          toggleTile(i);
+        });
+        quickGridEl.appendChild(ctrl);
+      }
+
+      syncUI();
+    }
+
+    function setEditMode(state) {
+      isEditingAnswer = state;
+      answerEditBox.classList.toggle("hidden", !isEditingAnswer);
+      toggleEditBtn.textContent = isEditingAnswer ? "ซ่อนช่องแก้คำ" : "แก้คำเฉลย";
+    }
+
+    function openAnswerModal() {
+      const st = getStage();
+      answerImageEl.src = st.image;
+      answerStageBadgeEl.textContent = st.name;
+      answerTitleDisplayEl.textContent = st.answerTitle || st.name;
+      answerDescDisplayEl.textContent = st.answerDesc || "";
+      modalTitleInput.value = st.answerTitle;
+      modalDescInput.value = st.answerDesc;
+      nextStageBtn.textContent = currentStageIdx < stages.length - 1 ? "ไปด่านถัดไป" : "เพิ่มด่านใหม่";
+      setEditMode(false);
+      playRevealFanfare();
+      answerModal.classList.add("open");
+    }
+
+    function toggleTile(index, fromRoll = false) {
+      const st = getStage();
+      const tile = boardEl.children[index];
+      const num = index + 1;
+
+      if (st.revealed.has(index)) {
+        st.revealed.delete(index);
+        st.order = st.order.filter((n) => n !== num);
+        tile.classList.remove("revealed");
+        playCloseSound();
+        if (st.lastRoll === String(num)) {
+          st.lastRoll = st.order.length ? String(st.order[st.order.length - 1]) : "-";
+        }
+      } else {
+        st.revealed.add(index);
+        st.order.push(num);
+        tile.classList.add("revealed");
+        st.lastRoll = String(num);
+        playOpenSound();
+        if (!fromRoll && st.revealed.size === TOTAL_TILES) {
+          setTimeout(openAnswerModal, 460);
+        }
+      }
+
+      rollValueEl.textContent = st.lastRoll;
+      syncUI();
+      renderStageTabs();
+    }
+
+    function syncUI() {
+      const st = getStage();
+      progressTextEl.textContent = `${st.revealed.size} / ${TOTAL_TILES}`;
+      historyEl.innerHTML = st.order.map((n) => `<span class="chip">#${n}</span>`).join("");
+
+      const ctrls = quickGridEl.children;
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        ctrls[i].classList.toggle("is-open", st.revealed.has(i));
+      }
+
+      const allOpened = st.revealed.size === TOTAL_TILES;
+      randomBtn.disabled = isRolling || allOpened;
+      revealAllBtn.disabled = isRolling || allOpened;
+    }
+
+    function rollRandomTile() {
+      const st = getStage();
+      if (isRolling || st.revealed.size >= TOTAL_TILES) return;
+      const remaining = [];
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        if (!st.revealed.has(i)) remaining.push(i);
+      }
+
+      isRolling = true;
+      syncUI();
+
+      let ticks = 0;
+      const maxTicks = 14;
+      let chosen = remaining[Math.floor(Math.random() * remaining.length)];
+
+      const interval = setInterval(() => {
+        boardEl.querySelectorAll(".tile.rolling").forEach((el) => el.classList.remove("rolling"));
+        chosen = remaining[ticks % remaining.length];
+        if (ticks >= maxTicks - 3) {
+          chosen = remaining[Math.floor(Math.random() * remaining.length)];
+        }
+        boardEl.children[chosen].classList.add("rolling");
+        rollValueEl.textContent = String(chosen + 1);
+        playTickSound();
+        ticks++;
+
+        if (ticks > maxTicks) {
+          clearInterval(interval);
+          boardEl.querySelectorAll(".tile.rolling").forEach((el) => el.classList.remove("rolling"));
+          isRolling = false;
+          toggleTile(chosen, true);
+          if (getStage().revealed.size === TOTAL_TILES) {
+            setTimeout(openAnswerModal, 480);
+          }
+        }
+      }, 75);
+    }
+
+    function revealAll() {
+      const st = getStage();
+      if (isRolling) return;
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        if (!st.revealed.has(i)) {
+          st.revealed.add(i);
+          st.order.push(i + 1);
+          boardEl.children[i].classList.add("revealed");
+        }
+      }
+      st.lastRoll = "ALL";
+      rollValueEl.textContent = "ALL";
+      syncUI();
+      renderStageTabs();
+      setTimeout(openAnswerModal, 350);
+    }
+
+    function resetStage() {
+      const st = getStage();
+      if (isRolling) return;
+      st.revealed.clear();
+      st.order = [];
+      st.lastRoll = "-";
+      answerModal.classList.remove("open");
+      playCloseSound();
+      buildBoard();
+      renderStageTabs();
+    }
+
+    function addStage() {
+      if (isRolling) return;
+      const nextNum = stages.length + 1;
+      stages.push(createStage(nextNum));
+      switchStage(stages.length - 1);
+    }
+
+    function removeStage() {
+      if (isRolling || stages.length <= 1) return;
+      stages.splice(currentStageIdx, 1);
+      const nextIdx = Math.min(currentStageIdx, stages.length - 1);
+      switchStage(nextIdx);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      soundBtn.classList.toggle("active", !soundEnabled);
+      soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
+      if (soundEnabled) playTickSound();
+    }
+
+    function toggleFocusMode() {
+      focusMode = !focusMode;
+      appEl.classList.toggle("focus-mode", focusMode);
+      focusBtn.classList.toggle("active", focusMode);
+      focusBtn.textContent = focusMode ? "แสดงแถบข้าง" : "เด่นจิ๊กซอ";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenBtn.textContent = document.fullscreenElement ? "ออกเต็มจอ" : "เต็มจอ";
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key.toLowerCase() === "f") toggleFocusMode();
+      if (e.key.toLowerCase() === "m") toggleSound();
+      if (e.key === "Escape") answerModal.classList.remove("open");
+    });
+
+    stageTitleInput.addEventListener("input", () => {
+      const st = getStage();
+      st.name = stageTitleInput.value.trim() || `ด่านที่ ${currentStageIdx + 1}`;
+      headerTitleEl.textContent = st.name;
+      renderStageTabs();
+    });
+
+    answerTitleInput.addEventListener("input", () => {
+      const st = getStage();
+      st.answerTitle = answerTitleInput.value;
+      answerTitleDisplayEl.textContent = st.answerTitle || st.name;
+      modalTitleInput.value = st.answerTitle;
+    });
+
+    answerDescInput.addEventListener("input", () => {
+      const st = getStage();
+      st.answerDesc = answerDescInput.value;
+      answerDescDisplayEl.textContent = st.answerDesc || "";
+      modalDescInput.value = st.answerDesc;
+    });
+
+    modalTitleInput.addEventListener("input", () => {
+      const st = getStage();
+      st.answerTitle = modalTitleInput.value;
+      answerTitleInput.value = st.answerTitle;
+      answerTitleDisplayEl.textContent = st.answerTitle || st.name;
+    });
+
+    modalDescInput.addEventListener("input", () => {
+      const st = getStage();
+      st.answerDesc = modalDescInput.value;
+      answerDescInput.value = st.answerDesc;
+      answerDescDisplayEl.textContent = st.answerDesc || "";
+    });
+
+    imageInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const st = getStage();
+        st.image = String(reader.result);
+        st.revealed.clear();
+        st.order = [];
+        st.lastRoll = "-";
+        answerModal.classList.remove("open");
+        buildBoard();
+        renderStageTabs();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    randomBtn.addEventListener("click", rollRandomTile);
+    answerBtn.addEventListener("click", openAnswerModal);
+    soundBtn.addEventListener("click", toggleSound);
+    toggleEditBtn.addEventListener("click", () => setEditMode(!isEditingAnswer));
+    focusBtn.addEventListener("click", toggleFocusMode);
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+    revealAllBtn.addEventListener("click", revealAll);
+    resetStageBtn.addEventListener("click", resetStage);
+    addStageBtn.addEventListener("click", addStage);
+    removeStageBtn.addEventListener("click", removeStage);
+    closeAnswerBtn.addEventListener("click", () => answerModal.classList.remove("open"));
+
+    nextStageBtn.addEventListener("click", () => {
+      answerModal.classList.remove("open");
+      if (currentStageIdx < stages.length - 1) {
+        switchStage(currentStageIdx + 1);
+      } else {
+        addStage();
+      }
+    });
+
+    renderStageTabs();
+    buildBoard();
+  </script>
+</body>
+</html>

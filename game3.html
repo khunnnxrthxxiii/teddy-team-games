@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEDDY TEAM — 5 คำใบ้</title>
+  <title>TEDDY TEAM — 5 คำใบ้ (เกมออกรบ)</title>
   <style>
     :root {
-      --bg: #f4f8fd;
-      --white: #ffffff;
-      --navy: #0a2d5c;
-      --blue: #1562c7;
-      --sky: #38bdf8;
-      --text: #081e3b;
-      --muted: #5a7391;
-      --line: rgba(10, 45, 92, 0.14);
+      --bg: #fff8eb;
+      --panel: #fffdf8;
+      --wood: #7c4a21;
+      --wood-dark: #4e2c11;
+      --ink: #111827;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --gold: #facc15;
+      --amber: #f59e0b;
+      --sky: #0284c7;
+      --muted: #57534e;
+      --line: #111827;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -21,14 +25,28 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
       background:
-        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 70%),
-        linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
-      color: var(--text);
+        radial-gradient(ellipse 80% 42% at 50% 0%, rgba(56, 189, 248, 0.35), transparent 68%),
+        linear-gradient(180deg, #e0f2fe 0%, var(--bg) 42%, #fde68a 100%);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       padding: 16px 24px 24px;
     }
+
+    /* ปกเต็มจอ 2 จังหวะ */
+    .splash-cover {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 2500;
+      background: #0b192c;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+    .splash-cover.fade-out { opacity: 0; pointer-events: none; }
+    .splash-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .app {
       width: 100%;
@@ -44,93 +62,68 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+      border: 3px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 5px 0 var(--line);
+      color: #fff;
     }
 
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-    }
-
+    .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .badge {
       font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.22em;
-      color: var(--blue);
-      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      background: var(--red);
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 3px 9px;
+      box-shadow: 0 2px 0 var(--line);
     }
 
-    h1 {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: 0.02em;
-    }
+    h1 { font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 var(--line); }
 
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     button, a.btn-ghost, .file-label {
       appearance: none;
-      border: 1px solid transparent;
+      border: 2.5px solid var(--line);
       cursor: pointer;
       font-family: inherit;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
-      padding: 8px 14px;
-      border-radius: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
       text-decoration: none;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 3px 0 var(--line);
+      transition: transform 0.1s ease, filter 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    button:active, a.btn-ghost:active, .file-label:active { transform: scale(0.97); }
+    button:active, a.btn-ghost:active, .file-label:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--line);
+    }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--blue), var(--sky));
-      color: #ffffff;
+      background: linear-gradient(180deg, #ef4444, var(--red-dark));
+      color: var(--gold);
+      text-shadow: 0 1px 0 var(--line);
     }
-
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 
     .btn-answer {
-      background: transparent;
-      color: var(--navy);
-      border-color: var(--blue);
+      background: linear-gradient(180deg, #fde047, var(--amber));
+      color: var(--ink);
     }
 
-    .btn-answer:hover:not(:disabled) { background: rgba(56, 189, 248, 0.14); }
-
-    .btn-ghost {
-      background: var(--white);
-      color: var(--navy);
-      border-color: var(--line);
-    }
-
-    .btn-ghost:hover:not(:disabled) {
-      border-color: var(--sky);
-      color: var(--blue);
-    }
-
-    .btn-toggle.active {
-      background: var(--navy);
-      color: #ffffff;
-      border-color: var(--navy);
-    }
-
-    button:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
+    .btn-ghost { background: #fffdf8; color: var(--ink); }
+    .btn-ghost:hover:not(:disabled) { filter: brightness(0.97); }
+    .btn-toggle.active { background: var(--red-dark); color: var(--gold); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
     input[type="file"] { display: none; }
 
     .stage-bar {
@@ -139,61 +132,43 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      background: var(--panel);
+      border: 2.5px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 0 var(--line);
     }
 
-    .stage-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-    }
+    .stage-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .stage-tab {
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      padding: 6px 2px;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 800;
+      background: #fef3c7;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 12px;
+      color: var(--wood-dark);
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 2px 0 var(--line);
     }
 
-    .stage-tab.active {
-      color: var(--blue);
-      border-bottom-color: var(--sky);
-    }
-
-    .stage-tab.cleared::after {
-      content: " ✓";
-      font-size: 12px;
-      color: var(--sky);
-    }
-
-    .stage-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .stage-tab.active { background: linear-gradient(180deg, var(--gold), var(--amber)); color: var(--ink); }
+    .stage-tab.cleared::after { content: " ✓"; color: var(--red-dark); }
+    .stage-actions { display: flex; gap: 8px; }
 
     .stage {
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 22px;
       align-items: center;
       min-height: 0;
     }
 
-    .app.focus-mode .stage {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    .app.focus-mode .stage { grid-template-columns: minmax(0, 1fr); }
+    .app.focus-mode .panel { display: none; }
 
-    .app.focus-mode .panel {
-      display: none;
-    }
-
-    @media (max-width: 960px) {
-      .stage { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .stage { grid-template-columns: 1fr; } }
 
     .clues-wrap {
       width: 100%;
@@ -208,20 +183,19 @@
       position: relative;
       width: 100%;
       min-height: 98px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
+      border-radius: 12px;
+      border: 3px solid var(--line);
       overflow: hidden;
-      background: var(--white);
+      background: var(--panel);
+      box-shadow: 0 5px 0 var(--line);
       display: flex;
       align-items: center;
       padding: 18px 22px;
       text-align: left;
-      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.14s ease;
     }
 
-    .clue-card:hover {
-      border-color: var(--sky);
-    }
+    .clue-card:hover { transform: translateY(-2px); }
 
     .clue-card .cover {
       position: absolute;
@@ -230,92 +204,45 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 26px;
-      background: linear-gradient(135deg, #082347 0%, var(--navy) 58%, var(--blue) 100%);
-      color: #ffffff;
+      background: linear-gradient(135deg, var(--red-dark) 0%, var(--red) 48%, var(--wood) 100%);
+      color: var(--gold);
       z-index: 2;
       transition: opacity 0.24s ease, transform 0.24s ease;
     }
 
-    .clue-card.rolling .cover {
-      background: var(--sky);
-      color: var(--navy);
-      transform: scale(0.99);
-    }
+    .clue-card.rolling .cover { background: linear-gradient(180deg, #fde047, var(--amber)); color: var(--ink); transform: scale(0.99); }
+    .clue-card.revealed .cover { opacity: 0; pointer-events: none; }
 
-    .clue-card.revealed .cover {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .clue-cover-left { display: flex; align-items: baseline; gap: 16px; }
+    .clue-num { font-size: 32px; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 var(--line); }
+    .clue-tag { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #fff; font-weight: 900; }
+    .clue-cover-hint { font-size: 12px; font-weight: 900; color: #fff; }
 
-    .clue-cover-left {
-      display: flex;
-      align-items: baseline;
-      gap: 16px;
-    }
-
-    .clue-num {
-      font-size: 32px;
-      font-weight: 900;
-      line-height: 1;
-    }
-
-    .clue-tag {
-      font-size: 12px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      opacity: 0.85;
-      font-weight: 800;
-    }
-
-    .clue-cover-hint {
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0.85;
-    }
-
-    .clue-body {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .clue-body-left {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      min-width: 0;
-    }
+    .clue-body { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .clue-body-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
 
     .clue-index-pill {
       flex: 0 0 auto;
       width: 44px;
       height: 44px;
-      border-radius: 8px;
-      background: rgba(21, 98, 199, 0.1);
-      color: var(--blue);
+      border-radius: 9px;
+      background: var(--gold);
+      border: 2.5px solid var(--line);
+      color: var(--ink);
       display: grid;
       place-items: center;
       font-size: 18px;
       font-weight: 900;
     }
 
-    .clue-text {
-      font-size: clamp(19px, 2.3vw, 28px);
-      font-weight: 800;
-      color: var(--navy);
-      line-height: 1.35;
-      word-break: break-word;
-    }
+    .clue-text { font-size: clamp(19px, 2.3vw, 28px); font-weight: 900; color: var(--wood-dark); line-height: 1.35; word-break: break-word; }
 
     .reclose-badge {
       flex: 0 0 auto;
-      background: rgba(10, 45, 92, 0.08);
-      color: var(--navy);
-      border-radius: 5px;
+      background: #fef3c7;
+      border: 2px solid var(--line);
+      color: var(--ink);
+      border-radius: 6px;
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 800;
@@ -323,205 +250,113 @@
       transition: opacity 0.16s ease;
     }
 
-    .clue-card.revealed:hover .reclose-badge {
-      opacity: 1;
-    }
+    .clue-card.revealed:hover .reclose-badge { opacity: 1; }
 
     .panel {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding-left: 20px;
-      border-left: 1px solid var(--line);
+      gap: 13px;
+      padding: 16px;
+      background: var(--panel);
+      border: 3px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 6px 0 var(--line);
       align-self: stretch;
       justify-content: center;
     }
 
-    @media (max-width: 960px) {
-      .panel {
-        border-left: none;
-        border-top: 1px solid var(--line);
-        padding-left: 0;
-        padding-top: 18px;
-      }
-    }
-
-    .panel h2 {
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--blue);
-      margin-bottom: 6px;
-    }
+    .panel h2 { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red-dark); font-weight: 900; margin-bottom: 6px; }
 
     .field-input, .field-textarea {
       width: 100%;
-      border: none;
-      border-bottom: 1px solid var(--line);
-      border-radius: 0;
-      padding: 6px 2px;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 10px;
       font-family: inherit;
       font-size: 14px;
-      color: var(--text);
-      background: transparent;
+      color: var(--ink);
+      background: #fff;
     }
 
-    .field-input { font-weight: 700; }
+    .field-input { font-weight: 800; }
+    .field-textarea { resize: vertical; min-height: 62px; line-height: 1.5; }
+    .field-input:focus, .field-textarea:focus { outline: none; border-color: var(--red); }
 
-    .field-textarea {
-      resize: vertical;
-      min-height: 62px;
-      line-height: 1.5;
-    }
-
-    .field-input:focus, .field-textarea:focus {
-      outline: none;
-      border-bottom-color: var(--sky);
-    }
-
-    .answer-image-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .answer-image-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .answer-image-box { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .answer-image-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .answer-thumb {
       width: 100%;
       max-height: 130px;
       object-fit: contain;
-      background: var(--white);
-      border: 1px solid var(--line);
+      background: #fff;
+      border: 2px solid var(--line);
       border-radius: 8px;
       padding: 4px;
       display: none;
     }
-
     .answer-thumb.has-image { display: block; }
 
-    .clue-edit-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .clue-edit-row {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1fr);
-      gap: 8px;
-      align-items: center;
-    }
-
-    .clue-edit-num {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--blue);
-      text-align: center;
-    }
+    .clue-edit-list { display: flex; flex-direction: column; gap: 7px; }
+    .clue-edit-row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: center; }
+    .clue-edit-num { font-size: 12px; font-weight: 900; color: var(--red-dark); text-align: center; }
 
     .roll-line {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       padding: 10px 0;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
+      border-top: 2px dashed var(--wood);
+      border-bottom: 2px dashed var(--wood);
     }
 
-    .roll-label {
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .roll-label { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .roll-value { font-size: 36px; font-weight: 900; color: var(--red); line-height: 1; }
 
-    .roll-value {
-      font-size: 36px;
-      font-weight: 900;
-      color: var(--blue);
-      line-height: 1;
-    }
+    .stat-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 800; }
+    .stat-row strong { color: var(--ink); }
 
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .stat-row strong { color: var(--navy); }
-
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-    }
-
+    .quick-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
     .clue-ctrl {
       padding: 8px 0;
-      border-radius: 4px;
+      border-radius: 7px;
       font-size: 13px;
-      font-weight: 800;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--navy);
+      font-weight: 900;
+      background: #fef3c7;
+      color: var(--ink);
       justify-content: center;
     }
+    .clue-ctrl.is-open { background: var(--red); color: var(--gold); }
 
-    .clue-ctrl.is-open {
-      background: var(--navy);
-      color: #ffffff;
-    }
-
-    .history {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      min-height: 22px;
-    }
-
+    .history { display: flex; flex-wrap: wrap; gap: 6px; min-height: 22px; }
     .chip {
       font-size: 12px;
-      font-weight: 800;
-      color: var(--blue);
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--gold);
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      padding: 2px 7px;
     }
 
-    .save-status {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      min-height: 16px;
-    }
+    .save-status { font-size: 11px; font-weight: 800; color: var(--muted); min-height: 16px; }
 
     /* เฉลยเต็มจอ */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse 75% 40% at 50% 0%, rgba(56, 189, 248, 0.22), transparent 70%),
-        linear-gradient(180deg, #ffffff 0%, #eaf4fc 100%);
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(56, 189, 248, 0.45), transparent 70%),
+        linear-gradient(180deg, #fff8eb 0%, #fde68a 100%);
       display: none;
       flex-direction: column;
       padding: 24px 28px;
       z-index: 50;
       overflow-y: auto;
     }
-
     .modal-backdrop.open { display: flex; }
 
-    .answer-screen {
-      width: 100%;
-      max-width: 1120px;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+    .answer-screen { width: 100%; max-width: 1120px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
 
     .answer-topbar {
       display: flex;
@@ -530,20 +365,11 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 14px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 3px solid var(--line);
     }
 
-    .answer-topbar-left {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-    }
-
-    .answer-stage-label {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--muted);
-    }
+    .answer-topbar-left { display: flex; align-items: baseline; gap: 14px; }
+    .answer-stage-label { font-size: 15px; font-weight: 900; color: var(--wood-dark); }
 
     .answer-hero {
       width: 100%;
@@ -552,63 +378,39 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      background: #fff;
+      border: 3px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 6px 0 var(--line);
       padding: 12px;
     }
-
     .answer-hero.has-image { display: flex; }
+    .answer-hero img { max-width: 100%; max-height: 42vh; object-fit: contain; display: block; border-radius: 8px; }
 
-    .answer-hero img {
-      max-width: 100%;
-      max-height: 42vh;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      display: block;
-      border-radius: 6px;
-    }
+    .answer-title { font-size: clamp(32px, 4.8vw, 58px); font-weight: 900; color: var(--red-dark); line-height: 1.15; }
+    .answer-desc { font-size: clamp(17px, 2vw, 24px); line-height: 1.65; color: var(--ink); white-space: pre-line; font-weight: 700; }
 
-    .answer-title {
-      font-size: clamp(32px, 4.8vw, 58px);
-      font-weight: 900;
-      color: var(--navy);
-      line-height: 1.15;
-    }
-
-    .answer-desc {
-      font-size: clamp(17px, 2vw, 24px);
-      line-height: 1.65;
-      color: var(--text);
-      white-space: pre-line;
-    }
-
-    .answer-clues {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-    }
-
+    .answer-clues { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .answer-clue-item {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      background: #fff;
+      border: 2.5px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--line);
       padding: 12px 14px;
       font-size: 15px;
-      font-weight: 700;
-      color: var(--navy);
+      font-weight: 800;
+      color: var(--wood-dark);
     }
 
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   </style>
 </head>
 <body>
+  <!-- ปกเต็มจอ 2 จังหวะ: ตอนเข้าจากเว็บหลัก และตอนกดเริ่ม/เข้าด่านรบ -->
+  <div id="splashCover" class="splash-cover">
+    <img id="splashCoverImg" src="./images/3.png" alt="เกมออกรบ">
+  </div>
+
   <div class="app" id="app">
     <header>
       <div class="brand">
@@ -618,6 +420,7 @@
 
       <div class="controls">
         <a class="btn-ghost" href="./index.html">หน้าหลัก</a>
+        <button class="btn-ghost" id="coverBtn">ปกเกม</button>
         <button class="btn-primary" id="randomBtn">สุ่มเปิดคำใบ้</button>
         <button class="btn-answer" id="answerBtn">เฉลย</button>
         <button class="btn-ghost btn-toggle" id="soundBtn">เสียง: เปิด</button>
@@ -719,10 +522,32 @@
   </div>
 
   <script>
+    const COVER_IMAGE_URL = "./images/เกมออกรบ.png";
+    const ENTER_DELAY_MS = 1400;
+    const STAGE_COVER_DELAY_MS = 1200;
+
     const TOTAL_CLUES = 5;
-    const STORAGE_KEY = "teddy_team_5_clues_v2";
-    const LEGACY_KEYS = ["teddy_team_5_clues_v1"];
-    const WINDOW_PREFIX = "__TEDDY_5_CLUES_V2__:";
+    const STORAGE_KEY = "teddy_team_5_clues_war_v1";
+    const LEGACY_KEYS = ["teddy_team_5_clues_v2", "teddy_team_5_clues_v1"];
+    const WINDOW_PREFIX = "__TEDDY_5_CLUES_WAR_V1__:";
+
+    const splashCoverEl = document.getElementById("splashCover");
+    const splashCoverImgEl = document.getElementById("splashCoverImg");
+    splashCoverImgEl.src = COVER_IMAGE_URL;
+    splashCoverImgEl.onerror = () => { splashCoverEl.classList.add("hidden"); };
+
+    let splashTimer = null;
+    function showFullCover(durationMs, onDone) {
+      clearTimeout(splashTimer);
+      splashCoverEl.classList.remove("hidden", "fade-out");
+      splashTimer = setTimeout(() => {
+        splashCoverEl.classList.add("fade-out");
+        splashTimer = setTimeout(() => {
+          splashCoverEl.classList.add("hidden");
+          if (typeof onDone === "function") onDone();
+        }, 360);
+      }, durationMs);
+    }
 
     const appEl = document.getElementById("app");
     const headerTitleEl = document.getElementById("headerTitle");
@@ -736,6 +561,7 @@
     const clueEditListEl = document.getElementById("clueEditList");
     const cluesWrapEl = document.getElementById("cluesWrap");
     const quickGridEl = document.getElementById("quickGrid");
+    const coverBtn = document.getElementById("coverBtn");
     const randomBtn = document.getElementById("randomBtn");
     const answerBtn = document.getElementById("answerBtn");
     const soundBtn = document.getElementById("soundBtn");
@@ -763,9 +589,7 @@
     let soundEnabled = true;
     let audioCtx = null;
 
-    function setSaveStatus(msg) {
-      saveStatusEl.textContent = msg;
-    }
+    function setSaveStatus(msg) { saveStatusEl.textContent = msg; }
 
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -852,7 +676,7 @@
       return {
         currentStageIdx,
         soundEnabled,
-        stages: stages.map((st, idx) => ({
+        stages: stages.map((st) => ({
           name: st.name,
           answerTitle: st.answerTitle,
           answerDesc: st.answerDesc,
@@ -866,84 +690,42 @@
     }
 
     function tryWriteStorage(storage, key, jsonStr) {
-      try {
-        storage.setItem(key, jsonStr);
-        return true;
-      } catch {
-        return false;
-      }
+      try { storage.setItem(key, jsonStr); return true; } catch { return false; }
     }
 
     function persistNow() {
-      const nowTime = new Date().toLocaleTimeString("th-TH", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+      const nowTime = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const fullJson = JSON.stringify(buildPayload(true));
       const kb = Math.max(1, Math.round(fullJson.length / 1024));
       const backends = [];
 
       if (tryWriteStorage(window.localStorage, STORAGE_KEY, fullJson)) {
         backends.push("localStorage");
-      } else {
-        const metaJson = JSON.stringify(buildPayload(false));
-        if (tryWriteStorage(window.localStorage, STORAGE_KEY, metaJson)) {
-          backends.push("localStorage(ไม่รวมรูป)");
-        }
+      } else if (tryWriteStorage(window.localStorage, STORAGE_KEY, JSON.stringify(buildPayload(false)))) {
+        backends.push("localStorage(ไม่รวมรูป)");
       }
+      if (tryWriteStorage(window.sessionStorage, STORAGE_KEY, fullJson)) backends.push("sessionStorage");
+      try { if (fullJson.length < 4 * 1024 * 1024) { window.name = WINDOW_PREFIX + fullJson; backends.push("window.name"); } } catch {}
 
-      if (tryWriteStorage(window.sessionStorage, STORAGE_KEY, fullJson)) {
-        backends.push("sessionStorage");
-      }
-
-      try {
-        if (fullJson.length < 4 * 1024 * 1024) {
-          window.name = WINDOW_PREFIX + fullJson;
-          backends.push("window.name");
-        }
-      } catch {}
-
-      if (backends.length > 0) {
-        setSaveStatus(`บันทึกล่าสุด ${nowTime} • ${kb} KB (${backends.join(" + ")})`);
-      } else {
-        setSaveStatus(`บันทึกไม่สำเร็จ ${nowTime} (เช็กสิทธิ์เบราว์เซอร์)`);
-      }
+      setSaveStatus(backends.length ? `บันทึกล่าสุด ${nowTime} • ${kb} KB (${backends.join(" + ")})` : `บันทึกไม่สำเร็จ ${nowTime}`);
     }
 
     function parsePayload(raw) {
       if (!raw) return null;
-      try {
-        const data = JSON.parse(raw);
-        if (Array.isArray(data?.stages) && data.stages.length > 0) return data;
-      } catch {}
+      try { const data = JSON.parse(raw); if (Array.isArray(data?.stages) && data.stages.length > 0) return data; } catch {}
       return null;
     }
 
     function loadState() {
       const candidates = [];
       for (const key of [STORAGE_KEY, ...LEGACY_KEYS]) {
-        try {
-          const raw = window.localStorage.getItem(key);
-          if (raw) candidates.push({ source: `localStorage:${key}`, data: parsePayload(raw) });
-        } catch {}
+        try { const raw = window.localStorage.getItem(key); if (raw) candidates.push({ source: `localStorage:${key}`, data: parsePayload(raw) }); } catch {}
       }
-      try {
-        const raw = window.sessionStorage.getItem(STORAGE_KEY);
-        if (raw) candidates.push({ source: "sessionStorage", data: parsePayload(raw) });
-      } catch {}
-      try {
-        if (typeof window.name === "string" && window.name.startsWith(WINDOW_PREFIX)) {
-          const raw = window.name.slice(WINDOW_PREFIX.length);
-          candidates.push({ source: "window.name", data: parsePayload(raw) });
-        }
-      } catch {}
+      try { const raw = window.sessionStorage.getItem(STORAGE_KEY); if (raw) candidates.push({ source: "sessionStorage", data: parsePayload(raw) }); } catch {}
+      try { if (typeof window.name === "string" && window.name.startsWith(WINDOW_PREFIX)) candidates.push({ source: "window.name", data: parsePayload(window.name.slice(WINDOW_PREFIX.length)) }); } catch {}
 
       const picked = candidates.find((c) => c.data !== null);
-      if (!picked) {
-        setSaveStatus("พร้อมใช้งาน");
-        return false;
-      }
+      if (!picked) { setSaveStatus("พร้อมใช้งาน"); return false; }
 
       const data = picked.data;
       stages = data.stages.map((st, idx) => ({
@@ -972,13 +754,10 @@
         const img = new Image();
         img.onload = () => {
           const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-          const w = Math.max(1, Math.round(img.width * scale));
-          const h = Math.max(1, Math.round(img.height * scale));
           const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           resolve(canvas.toDataURL("image/jpeg", quality));
         };
         img.onerror = () => resolve(dataUrl);
@@ -986,9 +765,7 @@
       });
     }
 
-    function getStage() {
-      return stages[currentStageIdx];
-    }
+    function getStage() { return stages[currentStageIdx]; }
 
     function syncAnswerImageUI() {
       const st = getStage();
@@ -996,7 +773,6 @@
       answerThumbEl.src = st.answerImage || "";
       answerThumbEl.classList.toggle("has-image", hasImg);
       clearAnswerImageBtn.disabled = !hasImg;
-
       answerImageEl.src = st.answerImage || "";
       answerHeroEl.classList.toggle("has-image", hasImg);
     }
@@ -1010,10 +786,7 @@
         if (idx === currentStageIdx) tab.classList.add("active");
         if (st.revealed.size === TOTAL_CLUES) tab.classList.add("cleared");
         tab.textContent = st.name;
-        tab.addEventListener("click", () => {
-          if (isRolling) return;
-          switchStage(idx);
-        });
+        tab.addEventListener("click", () => { if (!isRolling) switchStage(idx); });
         stageTabsEl.appendChild(tab);
       });
       removeStageBtn.disabled = stages.length <= 1 || isRolling;
@@ -1025,6 +798,10 @@
       buildBoard();
       renderStageTabs();
       persistNow();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
     }
 
     function buildBoard() {
@@ -1042,7 +819,6 @@
 
       for (let i = 0; i < TOTAL_CLUES; i++) {
         const num = i + 1;
-
         const card = document.createElement("button");
         card.type = "button";
         card.className = "clue-card";
@@ -1051,7 +827,7 @@
           <div class="cover">
             <div class="clue-cover-left">
               <span class="clue-num">#${num}</span>
-              <span class="clue-tag">TEDDY CLUE</span>
+              <span class="clue-tag">WAR CLUE</span>
             </div>
             <span class="clue-cover-hint">คลิกเพื่อเปิด</span>
           </div>
@@ -1063,10 +839,7 @@
             <span class="reclose-badge">ปิดคำใบ้</span>
           </div>
         `;
-        card.addEventListener("click", () => {
-          if (isRolling) return;
-          toggleClue(i);
-        });
+        card.addEventListener("click", () => { if (!isRolling) toggleClue(i); });
         cluesWrapEl.appendChild(card);
 
         const ctrl = document.createElement("button");
@@ -1074,10 +847,7 @@
         ctrl.className = "clue-ctrl";
         if (st.revealed.has(i)) ctrl.classList.add("is-open");
         ctrl.textContent = String(num);
-        ctrl.addEventListener("click", () => {
-          if (isRolling) return;
-          toggleClue(i);
-        });
+        ctrl.addEventListener("click", () => { if (!isRolling) toggleClue(i); });
         quickGridEl.appendChild(ctrl);
 
         const row = document.createElement("div");
@@ -1100,31 +870,19 @@
         row.appendChild(input);
         clueEditListEl.appendChild(row);
       }
-
       syncUI();
     }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function toggleClue(index, fromRoll = false) {
+    function toggleClue(index) {
       const st = getStage();
       const card = cluesWrapEl.children[index];
       const num = index + 1;
-
       if (st.revealed.has(index)) {
         st.revealed.delete(index);
         st.order = st.order.filter((n) => n !== num);
         card.classList.remove("revealed");
         playCloseSound();
-        if (st.lastRoll === String(num)) {
-          st.lastRoll = st.order.length ? String(st.order[st.order.length - 1]) : "-";
-        }
+        if (st.lastRoll === String(num)) st.lastRoll = st.order.length ? String(st.order[st.order.length - 1]) : "-";
       } else {
         st.revealed.add(index);
         st.order.push(num);
@@ -1132,7 +890,6 @@
         st.lastRoll = String(num);
         playOpenSound();
       }
-
       rollValueEl.textContent = st.lastRoll;
       syncUI();
       renderStageTabs();
@@ -1143,12 +900,7 @@
       const st = getStage();
       progressTextEl.textContent = `${st.revealed.size} / ${TOTAL_CLUES}`;
       historyEl.innerHTML = st.order.map((n) => `<span class="chip">#${n}</span>`).join("");
-
-      const ctrls = quickGridEl.children;
-      for (let i = 0; i < TOTAL_CLUES; i++) {
-        ctrls[i].classList.toggle("is-open", st.revealed.has(i));
-      }
-
+      for (let i = 0; i < TOTAL_CLUES; i++) quickGridEl.children[i].classList.toggle("is-open", st.revealed.has(i));
       const allOpened = st.revealed.size === TOTAL_CLUES;
       randomBtn.disabled = isRolling || allOpened;
       revealAllBtn.disabled = isRolling || allOpened;
@@ -1158,30 +910,22 @@
       const st = getStage();
       if (isRolling || st.revealed.size >= TOTAL_CLUES) return;
       const remaining = [];
-      for (let i = 0; i < TOTAL_CLUES; i++) {
-        if (!st.revealed.has(i)) remaining.push(i);
-      }
-
+      for (let i = 0; i < TOTAL_CLUES; i++) if (!st.revealed.has(i)) remaining.push(i);
       isRolling = true;
       syncUI();
-
       let ticks = 0;
-      const maxTicks = 10;
-      let chosen = remaining[Math.floor(Math.random() * remaining.length)];
-
       const interval = setInterval(() => {
         cluesWrapEl.querySelectorAll(".clue-card.rolling").forEach((el) => el.classList.remove("rolling"));
-        chosen = remaining[ticks % remaining.length];
+        const chosen = remaining[ticks % remaining.length];
         cluesWrapEl.children[chosen].classList.add("rolling");
         rollValueEl.textContent = String(chosen + 1);
         playTickSound();
         ticks++;
-
-        if (ticks > maxTicks) {
+        if (ticks > 10) {
           clearInterval(interval);
           cluesWrapEl.querySelectorAll(".clue-card.rolling").forEach((el) => el.classList.remove("rolling"));
           isRolling = false;
-          toggleClue(chosen, true);
+          toggleClue(chosen);
         }
       }, 75);
     }
@@ -1190,11 +934,7 @@
       const st = getStage();
       if (isRolling) return;
       for (let i = 0; i < TOTAL_CLUES; i++) {
-        if (!st.revealed.has(i)) {
-          st.revealed.add(i);
-          st.order.push(i + 1);
-          cluesWrapEl.children[i].classList.add("revealed");
-        }
+        if (!st.revealed.has(i)) { st.revealed.add(i); st.order.push(i + 1); cluesWrapEl.children[i].classList.add("revealed"); }
       }
       st.lastRoll = "ALL";
       rollValueEl.textContent = "ALL";
@@ -1206,68 +946,31 @@
     function resetStage() {
       const st = getStage();
       if (isRolling) return;
-      st.revealed.clear();
-      st.order = [];
-      st.lastRoll = "-";
+      st.revealed.clear(); st.order = []; st.lastRoll = "-";
       answerModal.classList.remove("open");
       playCloseSound();
-      buildBoard();
-      renderStageTabs();
-      persistNow();
+      buildBoard(); renderStageTabs(); persistNow();
     }
 
-    function addStage() {
-      if (isRolling) return;
-      stages.push(createStage(stages.length + 1));
-      switchStage(stages.length - 1);
-    }
-
-    function removeStage() {
-      if (isRolling || stages.length <= 1) return;
-      stages.splice(currentStageIdx, 1);
-      switchStage(Math.min(currentStageIdx, stages.length - 1));
-    }
+    function addStage() { if (!isRolling) { stages.push(createStage(stages.length + 1)); switchStage(stages.length - 1); } }
+    function removeStage() { if (!isRolling && stages.length > 1) { stages.splice(currentStageIdx, 1); switchStage(Math.min(currentStageIdx, stages.length - 1)); } }
 
     function openAnswerModal() {
       const st = getStage();
       answerStageBadgeEl.textContent = st.name;
       answerTitleDisplayEl.textContent = st.answerTitle || st.name;
       answerDescDisplayEl.textContent = st.answerDesc || "";
-      answerCluesDisplayEl.innerHTML = st.clues
-        .map((c, i) => `<div class="answer-clue-item">#${i + 1} — ${escapeHtml(c || `คำใบ้ที่ ${i + 1}`)}</div>`)
-        .join("");
+      answerCluesDisplayEl.innerHTML = st.clues.map((c, i) => `<div class="answer-clue-item">#${i + 1} — ${escapeHtml(c || `คำใบ้ที่ ${i + 1}`)}</div>`).join("");
       nextStageBtn.textContent = currentStageIdx < stages.length - 1 ? "ไปด่านถัดไป" : "เพิ่มด่านใหม่";
       syncAnswerImageUI();
       answerModal.classList.add("open");
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      soundBtn.classList.toggle("active", !soundEnabled);
-      soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด";
-      if (soundEnabled) playTickSound();
-      persistNow();
-    }
+    function toggleSound() { soundEnabled = !soundEnabled; soundBtn.classList.toggle("active", !soundEnabled); soundBtn.textContent = soundEnabled ? "เสียง: เปิด" : "เสียง: ปิด"; if (soundEnabled) playTickSound(); persistNow(); }
+    function toggleFocusMode() { focusMode = !focusMode; appEl.classList.toggle("focus-mode", focusMode); focusBtn.classList.toggle("active", focusMode); focusBtn.textContent = focusMode ? "แสดงแถบข้าง" : "เด่นคำใบ้"; }
+    function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
 
-    function toggleFocusMode() {
-      focusMode = !focusMode;
-      appEl.classList.toggle("focus-mode", focusMode);
-      focusBtn.classList.toggle("active", focusMode);
-      focusBtn.textContent = focusMode ? "แสดงแถบข้าง" : "เด่นคำใบ้";
-    }
-
-    function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    }
-
-    document.addEventListener("fullscreenchange", () => {
-      fullscreenBtn.textContent = document.fullscreenElement ? "ออกเต็มจอ" : "เต็มจอ";
-    });
-
+    document.addEventListener("fullscreenchange", () => { fullscreenBtn.textContent = document.fullscreenElement ? "ออกเต็มจอ" : "เต็มจอ"; });
     document.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       if (e.key.toLowerCase() === "f") toggleFocusMode();
@@ -1277,48 +980,23 @@
 
     window.addEventListener("pagehide", persistNow);
     window.addEventListener("beforeunload", persistNow);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") persistNow();
-    });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persistNow(); });
 
-    stageTitleInput.addEventListener("input", () => {
-      const st = getStage();
-      st.name = stageTitleInput.value.trim() || `ด่านที่ ${currentStageIdx + 1}`;
-      headerTitleEl.textContent = st.name;
-      renderStageTabs();
-      persistNow();
-    });
-
-    answerTitleInput.addEventListener("input", () => {
-      getStage().answerTitle = answerTitleInput.value;
-      persistNow();
-    });
-
-    answerDescInput.addEventListener("input", () => {
-      getStage().answerDesc = answerDescInput.value;
-      persistNow();
-    });
+    stageTitleInput.addEventListener("input", () => { const st = getStage(); st.name = stageTitleInput.value.trim() || `ด่านที่ ${currentStageIdx + 1}`; headerTitleEl.textContent = st.name; renderStageTabs(); persistNow(); });
+    answerTitleInput.addEventListener("input", () => { getStage().answerTitle = answerTitleInput.value; persistNow(); });
+    answerDescInput.addEventListener("input", () => { getStage().answerDesc = answerDescInput.value; persistNow(); });
 
     answerImageInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
-        const compressed = await compressImageDataUrl(String(reader.result));
-        getStage().answerImage = compressed;
-        syncAnswerImageUI();
-        persistNow();
-      };
+      reader.onload = async () => { getStage().answerImage = await compressImageDataUrl(String(reader.result)); syncAnswerImageUI(); persistNow(); };
       reader.readAsDataURL(file);
       e.target.value = "";
     });
 
-    clearAnswerImageBtn.addEventListener("click", () => {
-      getStage().answerImage = "";
-      syncAnswerImageUI();
-      persistNow();
-    });
-
+    clearAnswerImageBtn.addEventListener("click", () => { getStage().answerImage = ""; syncAnswerImageUI(); persistNow(); });
+    coverBtn.addEventListener("click", () => showFullCover(STAGE_COVER_DELAY_MS));
     randomBtn.addEventListener("click", rollRandomClue);
     answerBtn.addEventListener("click", openAnswerModal);
     soundBtn.addEventListener("click", toggleSound);
@@ -1332,17 +1010,18 @@
 
     nextStageBtn.addEventListener("click", () => {
       answerModal.classList.remove("open");
-      if (currentStageIdx < stages.length - 1) {
-        switchStage(currentStageIdx + 1);
-      } else {
-        addStage();
-      }
+      const nextIdx = currentStageIdx + 1;
+      showFullCover(STAGE_COVER_DELAY_MS, () => {
+        if (nextIdx < stages.length) switchStage(nextIdx);
+        else { stages.push(createStage(stages.length + 1)); switchStage(stages.length - 1); }
+      });
     });
 
     loadState();
     renderStageTabs();
     buildBoard();
     persistNow();
+    showFullCover(ENTER_DELAY_MS);
   </script>
 </body>
 </html>

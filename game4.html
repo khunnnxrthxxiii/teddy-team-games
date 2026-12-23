@@ -135,10 +135,18 @@
       cursor: pointer;
       text-align: center;
       box-shadow: 0 3px 0 var(--ink);
+      min-width: 0;
     }
     .team-tab.active { background: linear-gradient(180deg, #fde047, #f59e0b); }
     .team-tab.ready { border-color: #15803d; }
-    .team-tab .t-name { font-weight: 900; font-size: 0.95rem; color: var(--ink); }
+    .team-tab .t-name {
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .team-tab .t-sub { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
     .team-tab.ready .t-sub { color: #15803d; font-weight: 900; }
 
@@ -159,7 +167,7 @@
       gap: 8px;
       width: 100%;
     }
-    .board-title { font-size: 1.2rem; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 2px 0 var(--ink); }
+    .board-title { font-size: 1.2rem; font-weight: 900; text-align: center; color: #fff; text-shadow: 0 2px 0 var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .setup-shell .board-title { color: var(--ink); text-shadow: none; }
 
     .board-frame {
@@ -264,6 +272,7 @@
     .shooter-pill {
       padding: 5px 12px; border-radius: 999px; border: 2px solid var(--ink);
       background: #e0f2fe; color: var(--ink); font-weight: 900; cursor: pointer; font-size: 0.82rem;
+      max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .shooter-pill.active { background: var(--red); color: var(--gold); }
     .shooter-pill.done-turn { border-style: dashed; opacity: 0.65; }
@@ -272,8 +281,9 @@
     @media (max-width: 820px) { .target-strip { grid-template-columns: repeat(2, 1fr); } }
     .target-box {
       background: #e0f2fe; border: 2.5px solid var(--ink); border-radius: 12px;
-      padding: 7px 10px; cursor: pointer; text-align: center;
+      padding: 7px 10px; cursor: pointer; text-align: center; min-width: 0;
     }
+    .target-box .t-label { font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .target-box:hover:not(.disabled) { background: #bae6fd; }
     .target-box.active { background: #fef08a; }
     .target-box.disabled { opacity: 0.38; cursor: not-allowed; }
@@ -329,14 +339,26 @@
     @keyframes explodeRing { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.25); } 65% { opacity: 0.95; transform: translate(-50%, -50%) scale(3.4); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(4.5); } }
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 24, 44, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
-    .modal { background: var(--panel); border: 3px solid var(--ink); border-radius: 16px; width: 100%; max-width: 520px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 0 var(--ink); }
+    .modal { background: var(--panel); border: 3px solid var(--ink); border-radius: 16px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 0 var(--ink); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
-    .score-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; }
     .score-row.top1 { background: #fef08a; }
-    .rank-badge { width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: var(--gold); border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; margin-right: 10px; }
-    .name-input-row { display: flex; align-items: center; gap: 10px; }
-    .name-input-row label { width: 64px; font-weight: 900; color: var(--ink); font-size: 0.9rem; }
-    .name-input-row input { flex: 1; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font-weight: 800; }
+    .rank-badge { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--red); color: var(--gold); border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; margin-right: 10px; }
+    .name-input-row { display: flex; align-items: flex-start; gap: 10px; }
+    .name-input-row label { width: 72px; flex-shrink: 0; padding-top: 8px; font-weight: 900; color: var(--ink); font-size: 0.9rem; }
+    .name-input-row textarea {
+      flex: 1;
+      min-height: 54px;
+      padding: 8px 12px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.92rem;
+      line-height: 1.35;
+      resize: vertical;
+    }
   </style>
 </head>
 <body>
@@ -451,7 +473,7 @@
 
 <div id="renameModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeRenameModal()">
   <div class="modal">
-    <div class="modal-head"><h2>✎ เปลี่ยนชื่อทีม</h2><button class="btn" onclick="closeRenameModal()">ปิด</button></div>
+    <div class="modal-head"><h2>✎ เปลี่ยนชื่อทีม (รองรับชื่อยาว)</h2><button class="btn" onclick="closeRenameModal()">ปิด</button></div>
     <div id="renameInputs" style="display:flex; flex-direction:column; gap:10px;"></div>
     <button class="btn btn-primary" style="justify-content:center; padding:10px;" onclick="saveTeamNames()">✓ บันทึกชื่อทีม</button>
   </div>
@@ -461,6 +483,7 @@
   const COVER_IMAGE_URL = './images/1.png';
   const ENTER_DELAY_MS = 1400;
   const START_DELAY_MS = 1400;
+  const MAX_TEAM_NAME_LEN = 120;
 
   const STORAGE_KEY = 'teddy_battleship_6x6_cover_v2';
   const SIZE = 6, TEAMS = 5;
@@ -471,7 +494,9 @@
   ];
   const TOTAL_CELLS = SHIPS.reduce((a, b) => a + b.len, 0);
 
-  document.getElementById('splashCoverImg').src = COVER_IMAGE_URL;
+  const splashImg = document.getElementById('splashCoverImg');
+  splashImg.src = COVER_IMAGE_URL;
+  splashImg.onerror = () => { document.getElementById('splashCover').classList.add('hidden'); };
 
   let splashTimer = null;
   function showFullCover(durationMs, onDone) {
@@ -485,6 +510,14 @@
         if (typeof onDone === 'function') onDone();
       }, 360);
     }, durationMs);
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   let soundEnabled = true, audioCtx = null, isFiring = false, isLaunching = false;
@@ -595,7 +628,7 @@
     [...state.teams].sort((a, b) => b.score - a.score || a.hitsTaken - b.hitsTaken).forEach((t, idx) => {
       const dead = t.hitsTaken >= TOTAL_CELLS, row = document.createElement('div');
       row.className = `score-row ${idx === 0 && t.score > 0 ? 'top1' : ''}`;
-      row.innerHTML = `<div style="display:flex;align-items:center;"><span class="rank-badge">${idx + 1}</span><div><div style="font-weight:900;">${t.name}</div><div style="font-size:0.78rem;color:var(--muted);">${dead ? '💀 โดนยิงครบทุกช่องแล้ว' : `โดนยิง ${t.hitsTaken}/${TOTAL_CELLS} ช่อง`}</div></div></div><div style="font-size:1.3rem;font-weight:900;color:var(--blue);">${t.score} <span style="font-size:0.8rem;color:var(--muted);">คะแนน</span></div>`;
+      row.innerHTML = `<div style="display:flex;align-items:center;min-width:0;"><span class="rank-badge">${idx + 1}</span><div style="min-width:0;"><div style="font-weight:900;overflow-wrap:anywhere;">${escapeHTML(t.name)}</div><div style="font-size:0.78rem;color:var(--muted);">${dead ? '💀 โดนยิงครบทุกช่องแล้ว' : `โดนยิง ${t.hitsTaken}/${TOTAL_CELLS} ช่อง`}</div></div></div><div style="font-size:1.3rem;font-weight:900;color:var(--blue);flex-shrink:0;">${t.score} <span style="font-size:0.8rem;color:var(--muted);">คะแนน</span></div>`;
       list.appendChild(row);
     });
     document.getElementById('scoreModal').classList.remove('hidden');
@@ -603,11 +636,23 @@
   function closeScoreModal() { document.getElementById('scoreModal').classList.add('hidden'); }
   function openRenameModal() {
     playClickSound(); const box = document.getElementById('renameInputs'); box.innerHTML = '';
-    state.teams.forEach((t, i) => { const row = document.createElement('div'); row.className = 'name-input-row'; row.innerHTML = `<label>ทีม ${i + 1}</label><input type="text" id="rename_${i}" value="${t.name.replace(/"/g, '&quot;')}" maxlength="24">`; box.appendChild(row); });
+    state.teams.forEach((t, i) => {
+      const row = document.createElement('div');
+      row.className = 'name-input-row';
+      row.innerHTML = `<label>ทีม ${i + 1}</label><textarea id="rename_${i}" rows="2" maxlength="${MAX_TEAM_NAME_LEN}" placeholder="พิมพ์ชื่อทีม (สูงสุด ${MAX_TEAM_NAME_LEN} ตัวอักษร)">${escapeHTML(t.name)}</textarea>`;
+      box.appendChild(row);
+    });
     document.getElementById('renameModal').classList.remove('hidden');
   }
   function closeRenameModal() { document.getElementById('renameModal').classList.add('hidden'); }
-  function saveTeamNames() { playClickSound(); state.teams.forEach((t, i) => { const v = document.getElementById(`rename_${i}`).value.trim(); t.name = v || `ทีม ${i + 1}`; }); saveState(); closeRenameModal(); applyPhaseUI(); }
+  function saveTeamNames() {
+    playClickSound();
+    state.teams.forEach((t, i) => {
+      const raw = document.getElementById(`rename_${i}`).value.replace(/\s+/g, ' ').trim();
+      t.name = (raw || `ทีม ${i + 1}`).slice(0, MAX_TEAM_NAME_LEN);
+    });
+    saveState(); closeRenameModal(); applyPhaseUI();
+  }
 
   function thaiShipSVG(len, orient = 'H') {
     if (len === 6) {
@@ -645,10 +690,13 @@
     state.teams.forEach((t, i) => {
       const ok = ready(t), el = document.createElement('div');
       el.className = `team-tab ${i === state.setupTeam ? 'active' : ''} ${ok ? 'ready' : ''}`;
-      el.innerHTML = `<div class="t-name">${t.name}</div><div class="t-sub">${ok ? '✓ พร้อม' : `${Object.keys(t.ships).length}/3 ลำ`}</div>`;
+      el.title = t.name;
+      el.innerHTML = `<div class="t-name">${escapeHTML(t.name)}</div><div class="t-sub">${ok ? '✓ พร้อม' : `${Object.keys(t.ships).length}/3 ลำ`}</div>`;
       el.onclick = () => { playClickSound(); state.setupTeam = i; saveState(); renderSetup(); }; tabs.appendChild(el);
     });
-    document.getElementById('setupBoardTitle').textContent = `วางเรือ ${team.name} (ช่อง 1–36)`;
+    const setupTitle = document.getElementById('setupBoardTitle');
+    setupTitle.title = team.name;
+    setupTitle.textContent = `วางเรือ ${team.name} (ช่อง 1–36)`;
     const board = document.getElementById('setupBoard'); board.innerHTML = '';
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
       const num = r * SIZE + c + 1, cell = document.createElement('div'); cell.className = 'cell'; cell.dataset.r = r; cell.dataset.c = c; cell.textContent = num;
@@ -730,7 +778,7 @@
         target.shots[r][c] = 'hit'; target.ships[sid].hits += 1; target.hitsTaken += 1; shooter.score += 1;
         const def = SHIPS.find(s => s.id === sid), sunk = target.ships[sid].hits === def.len;
         playHitExplosionSound(); document.getElementById('turretStatus').textContent = sunk ? '💥 จมเรือ!' : '💥 ยิงโดน!';
-        state.logs.unshift(`💥 ${shooter.name} ยิง ${target.name} ช่อง ${num} — โดน! ${sunk ? `(จม ${def.name})` : ''}`);
+        state.logs.unshift(`💥 ${escapeHTML(shooter.name)} ยิง ${escapeHTML(target.name)} ช่อง ${num} — โดน! ${sunk ? `(จม ${def.name})` : ''}`);
         if (target.hitsTaken >= TOTAL_CELLS) {
           state.gameOver = true; const b = document.getElementById('winnerBanner'); b.style.display = 'flex';
           document.getElementById('winnerTitle').textContent = `🏆 ${target.name} โดนยิงเรือครบหมดแล้ว!`;
@@ -738,7 +786,7 @@
         }
       } else {
         target.shots[r][c] = 'miss'; playMissSplashSound(); document.getElementById('turretStatus').textContent = '🌊 พลาดเป้า';
-        state.logs.unshift(`🌊 ${shooter.name} ยิง ${target.name} ช่อง ${num} — พลาด`);
+        state.logs.unshift(`🌊 ${escapeHTML(shooter.name)} ยิง ${escapeHTML(target.name)} ช่อง ${num} — พลาด`);
       }
       if (!state.firedThisRound.includes(state.shooter)) state.firedThisRound.push(state.shooter);
       saveState(); isFiring = false; renderPlay();
@@ -750,6 +798,7 @@
     state.teams.forEach((t, i) => {
       const done = state.firedThisRound.includes(i), btn = document.createElement('button');
       btn.className = `shooter-pill ${i === state.shooter ? 'active' : ''} ${done ? 'done-turn' : ''}`;
+      btn.title = t.name;
       btn.textContent = `${t.name} (${t.score} pts)${done ? ' ✓' : ''}`;
       btn.onclick = () => { playClickSound(); state.shooter = i; if (state.target === i) state.target = (i + 1) % TEAMS; saveState(); renderPlay(); };
       pills.appendChild(btn);
@@ -758,11 +807,14 @@
     state.teams.forEach((t, i) => {
       const self = i === state.shooter, dead = t.hitsTaken >= TOTAL_CELLS, box = document.createElement('div');
       box.className = `target-box ${self ? 'disabled' : ''} ${i === state.target ? 'active' : ''} ${dead ? 'dead' : ''}`;
-      box.innerHTML = `<div style="font-weight:900;">${t.name}</div><div class="target-score">${t.score} คะแนน</div><div style="font-size:0.76rem;color:var(--muted);">${dead ? '💀 ครบแล้ว' : `โดน ${t.hitsTaken}/${TOTAL_CELLS}`}</div>`;
+      box.title = t.name;
+      box.innerHTML = `<div class="t-label">${escapeHTML(t.name)}</div><div class="target-score">${t.score} คะแนน</div><div style="font-size:0.76rem;color:var(--muted);">${dead ? '💀 ครบแล้ว' : `โดน ${t.hitsTaken}/${TOTAL_CELLS}`}</div>`;
       if (!self) box.onclick = () => { playClickSound(); state.target = i; saveState(); renderPlay(); }; strip.appendChild(box);
     });
     const target = state.teams[state.target];
-    document.getElementById('targetTitle').textContent = `กระดาน ${target.name} • ${state.teams[state.shooter].name} เลือกยิง (1–36)`;
+    const targetTitle = document.getElementById('targetTitle');
+    targetTitle.title = `${target.name} • ${state.teams[state.shooter].name}`;
+    targetTitle.textContent = `กระดาน ${target.name} • ${state.teams[state.shooter].name} เลือกยิง (1–36)`;
     document.getElementById('statusTeam').textContent = target.name;
     const board = document.getElementById('playBoard'); board.innerHTML = '';
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {

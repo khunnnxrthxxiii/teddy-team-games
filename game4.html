@@ -26,7 +26,7 @@
     }
 
     body.shake-light { animation: shakeLight 0.26s ease; }
-    body.shake-heavy { animation: shakeHeavy 0.44s ease; }
+    body.shake-heavy { animation: shakeHeavy 0.62s ease; }
     @keyframes shakeLight {
       0%, 100% { transform: translate(0, 0); }
       25% { transform: translate(-4px, 3px); }
@@ -35,13 +35,14 @@
     }
     @keyframes shakeHeavy {
       0%, 100% { transform: translate(0, 0); }
-      15% { transform: translate(-11px, 6px); }
-      35% { transform: translate(11px, -7px); }
-      55% { transform: translate(-8px, -5px); }
-      75% { transform: translate(6px, 4px); }
+      12% { transform: translate(-15px, 9px); }
+      26% { transform: translate(15px, -10px); }
+      42% { transform: translate(-12px, -7px); }
+      58% { transform: translate(10px, 8px); }
+      76% { transform: translate(-6px, 4px); }
     }
 
-    /* Full-bleed cover splash (no card, no button, no bar) */
+    /* ปกเต็มจอ 2 จังหวะ */
     .splash-cover {
       position: fixed;
       inset: 0;
@@ -54,12 +55,7 @@
       pointer-events: auto;
     }
     .splash-cover.fade-out { opacity: 0; pointer-events: none; }
-    .splash-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .splash-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     header {
       background: linear-gradient(180deg, #1d4ed8, #0f2d5c);
@@ -72,7 +68,7 @@
       flex-wrap: wrap;
       color: #fff;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .brand h1 { font-size: 1.08rem; font-weight: 900; letter-spacing: 0.6px; text-shadow: 0 2px 0 var(--ink); }
     .badge {
       background: var(--red);
@@ -84,14 +80,14 @@
       font-weight: 900;
     }
     .save-dot { font-size: 0.76rem; color: #fde047; font-weight: 800; }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .btn {
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 10px;
       border: 2.5px solid var(--ink);
       font-weight: 900;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       cursor: pointer;
       background: #f8fafc;
       color: var(--ink);
@@ -103,6 +99,7 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
     .btn-primary { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; }
     .btn-gold { background: linear-gradient(180deg, #fde047, #f59e0b); color: var(--ink); }
+    .btn-reveal { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; }
 
     main {
       flex: 1;
@@ -125,8 +122,11 @@
       gap: 12px;
       box-shadow: 0 7px 0 var(--ink);
     }
-    .team-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    @media (max-width: 820px) { .team-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .team-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
     .team-tab {
       padding: 9px 10px;
       border: 2.5px solid var(--ink);
@@ -183,6 +183,11 @@
     }
     .play-frame { border-color: var(--ink); background: linear-gradient(180deg, #f59e0b, #b45309); }
 
+    .reveal-frame {
+      --cell: clamp(54px, 9.2vmin, 92px);
+      --gap: clamp(4px, 0.7vmin, 8px);
+    }
+
     .grid-6x6 {
       position: relative;
       display: grid;
@@ -200,7 +205,21 @@
       align-items: center;
       justify-content: center;
     }
-    .placed-ship-overlay svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.45)); }
+    .reveal-ship-overlay {
+      position: absolute;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+    .placed-ship-overlay svg,
+    .reveal-ship-overlay svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 3px 0 rgba(15, 23, 42, 0.45));
+    }
 
     .cell {
       width: var(--cell);
@@ -216,6 +235,10 @@
       font-size: clamp(1.2rem, 2.9vmin, 2.35rem);
       color: var(--ink);
       user-select: none;
+      position: relative;
+    }
+    .reveal-frame .cell {
+      font-size: clamp(1rem, 2.1vmin, 1.55rem);
     }
     .cell.drag-over { background: #fde047; }
     .cell.drag-invalid { background: #fca5a5; }
@@ -238,11 +261,25 @@
       background: linear-gradient(180deg, #ef4444, #991b1b);
       color: #fef08a;
       cursor: default;
-      animation: boom 0.28s ease;
+      animation: boom 0.34s ease;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.9);
     }
     .cell.miss { background: #cbd5e1; color: #334155; cursor: default; }
     .cell.hit .num-sub, .cell.miss .num-sub { font-size: 0.78rem; font-weight: 900; opacity: 0.9; margin-top: 2px; }
-    @keyframes boom { 0% { transform: scale(0.75); } 65% { transform: scale(1.12); } 100% { transform: scale(1); } }
+    @keyframes boom { 0% { transform: scale(0.7); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+    .shot-marker {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 4px 6px;
+      font-size: 0.9rem;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
 
     .dock, .side-panel, .play-top {
       background: var(--panel);
@@ -277,8 +314,11 @@
     .shooter-pill.active { background: var(--red); color: var(--gold); }
     .shooter-pill.done-turn { border-style: dashed; opacity: 0.65; }
 
-    .target-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    @media (max-width: 820px) { .target-strip { grid-template-columns: repeat(2, 1fr); } }
+    .target-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
     .target-box {
       background: #e0f2fe; border: 2.5px solid var(--ink); border-radius: 12px;
       padding: 7px 10px; cursor: pointer; text-align: center; min-width: 0;
@@ -287,7 +327,7 @@
     .target-box:hover:not(.disabled) { background: #bae6fd; }
     .target-box.active { background: #fef08a; }
     .target-box.disabled { opacity: 0.38; cursor: not-allowed; }
-    .target-box.dead { background: #fecaca; }
+    .target-box.dead { background: #fee2e2; border-style: dashed; }
     .target-score { font-size: 1.08rem; font-weight: 900; color: var(--ink); }
 
     .play-main { flex: 1; display: grid; grid-template-columns: 1fr 295px; gap: 16px; align-items: center; }
@@ -319,13 +359,47 @@
       padding: 8px; font-size: 0.79rem; line-height: 1.5; color: #f8fafc; max-height: 165px; overflow-y: auto;
     }
 
-    .winner-banner {
-      background: linear-gradient(90deg, #991b1b, #dc2626); border: 3px solid var(--ink); color: #fef08a;
-      padding: 12px 18px; border-radius: 14px; display: none; box-shadow: 0 5px 0 var(--ink);
-      justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    /* เอฟเฟกต์ยิงโดนเต็มจอ */
+    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 900; overflow: hidden; }
+    .screen-flash {
+      position: fixed; inset: 0; z-index: 920;
+      background: radial-gradient(circle at center, rgba(254, 240, 138, 0.92), rgba(239, 68, 68, 0.72) 55%, rgba(127, 29, 29, 0.45) 100%);
+      opacity: 0; animation: fullFlash 0.75s ease-out forwards;
     }
-
-    .fx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 900; }
+    @keyframes fullFlash { 0% { opacity: 0.98; } 35% { opacity: 0.65; } 100% { opacity: 0; } }
+    .hit-banner-fx {
+      position: fixed; left: 50%; top: 24%; transform: translate(-50%, -50%) scale(0.45);
+      z-index: 980; padding: 14px 34px; border-radius: 18px; border: 4px solid var(--ink);
+      background: linear-gradient(180deg, #fde047, #f97316 55%, #dc2626 100%);
+      color: var(--ink); font-size: clamp(1.6rem, 4.4vw, 3.2rem); font-weight: 900;
+      text-shadow: 0 2px 0 #fef08a; box-shadow: 0 9px 0 var(--ink), 0 0 50px rgba(250, 204, 21, 0.95);
+      animation: hitBannerPop 1.15s cubic-bezier(0.2, 1.3, 0.3, 1) forwards; white-space: nowrap;
+    }
+    @keyframes hitBannerPop {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.4); }
+      18% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      72% { opacity: 1; transform: translate(-50%, -54%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -82%) scale(0.92); }
+    }
+    .shockwave-ring {
+      position: fixed; border-radius: 50%; border: 7px solid #fde047;
+      box-shadow: 0 0 36px #f97316, inset 0 0 26px #ef4444;
+      transform: translate(-50%, -50%) scale(0.15); animation: shockwaveAnim 0.95s ease-out forwards; z-index: 955;
+    }
+    @keyframes shockwaveAnim {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.2); }
+      60% { opacity: 0.95; transform: translate(-50%, -50%) scale(5.8); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(8.8); }
+    }
+    .spark-particle {
+      position: fixed; width: 14px; height: 14px; border-radius: 4px; border: 2px solid var(--ink);
+      background: linear-gradient(135deg, #fef08a, #ef4444); box-shadow: 0 0 12px #facc15;
+      transform: translate(-50%, -50%); animation: sparkFly 0.85s ease-out forwards; z-index: 965;
+    }
+    @keyframes sparkFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(0deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2) rotate(260deg); }
+    }
     .cannonball {
       position: fixed; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink);
       background: radial-gradient(circle at 30% 30%, #fef08a, #f97316 55%, #0f172a 100%);
@@ -338,32 +412,24 @@
     }
     @keyframes explodeRing { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.25); } 65% { opacity: 0.95; transform: translate(-50%, -50%) scale(3.4); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(4.5); } }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 24, 44, 0.78); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
-    .modal { background: var(--panel); border: 3px solid var(--ink); border-radius: 16px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 0 var(--ink); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 24, 44, 0.82); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+    .modal { background: var(--panel); border: 3px solid var(--ink); border-radius: 16px; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 0 var(--ink); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; flex-wrap: wrap; }
+    .reveal-switcher { display: flex; gap: 6px; flex-wrap: wrap; }
+    .reveal-team-stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .score-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; }
     .score-row.top1 { background: #fef08a; }
     .rank-badge { width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%; background: var(--red); color: var(--gold); border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; margin-right: 10px; }
     .name-input-row { display: flex; align-items: flex-start; gap: 10px; }
-    .name-input-row label { width: 72px; flex-shrink: 0; padding-top: 8px; font-weight: 900; color: var(--ink); font-size: 0.9rem; }
+    .name-input-row label { width: 78px; flex-shrink: 0; padding-top: 8px; font-weight: 900; color: var(--ink); font-size: 0.9rem; }
     .name-input-row textarea {
-      flex: 1;
-      min-height: 54px;
-      padding: 8px 12px;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 0.92rem;
-      line-height: 1.35;
-      resize: vertical;
+      flex: 1; min-height: 54px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 10px;
+      background: #fff; color: var(--ink); font-weight: 800; font-size: 0.92rem; line-height: 1.35; resize: vertical;
     }
   </style>
 </head>
 <body>
 
-<!-- ปกเต็มจอ 2 จังหวะ: ตอนเข้าเว็บจากเว็บหลัก และตอนกดเริ่มเกมหลังวางเรือ -->
 <div id="splashCover" class="splash-cover">
   <img id="splashCoverImg" src="./images/1.png" alt="สงครามเรือรบ">
 </div>
@@ -377,6 +443,9 @@
     <span id="saveIndicator" class="save-dot">● บันทึกอัตโนมัติ</span>
   </div>
   <div class="header-actions">
+    <button class="btn btn-gold" onclick="addTeam()">+ เพิ่มทีม</button>
+    <button class="btn" id="removeTeamBtn" onclick="removeCurrentTeam()">− ลบทีม</button>
+    <button class="btn btn-reveal" onclick="openRevealModal()">🔍 เฉลย</button>
     <button class="btn" id="soundBtn" onclick="toggleSound()">🔊 เสียงเปิด</button>
     <button class="btn" onclick="openRenameModal()">✎ เปลี่ยนชื่อทีม</button>
     <button class="btn btn-gold" onclick="openScoreModal()">🏆 สรุปคะแนน</button>
@@ -411,17 +480,6 @@
   </section>
 
   <section id="playSection" class="hidden" style="flex:1; display:flex; flex-direction:column; gap:10px;">
-    <div id="winnerBanner" class="winner-banner">
-      <div>
-        <div id="winnerTitle" style="font-size:1.2rem; font-weight:900;"></div>
-        <div id="winnerSub" style="font-size:0.9rem; opacity:0.95; color:#fff;"></div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-gold" onclick="openScoreModal()">🏆 สรุปคะแนน</button>
-        <button class="btn" onclick="confirmReset()">เล่นใหม่</button>
-      </div>
-    </div>
-
     <div class="play-top">
       <div class="shooter-row">
         <div class="shooter-pills">
@@ -466,7 +524,7 @@
 
 <div id="scoreModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeScoreModal()">
   <div class="modal">
-    <div class="modal-head"><h2>🏆 สรุปคะแนนทั้ง 5 ทีม</h2><button class="btn" onclick="closeScoreModal()">ปิด</button></div>
+    <div class="modal-head"><h2>🏆 สรุปคะแนนทุกทีม</h2><button class="btn" onclick="closeScoreModal()">ปิด</button></div>
     <div id="scoreList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
 </div>
@@ -479,14 +537,32 @@
   </div>
 </div>
 
+<div id="revealModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeRevealModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="revealTitle">🔍 เฉลยตำแหน่งเรือ</h2>
+      <button class="btn" onclick="closeRevealModal()">ปิด</button>
+    </div>
+    <div id="revealSwitcher" class="reveal-switcher"></div>
+    <div class="reveal-team-stage">
+      <div class="board-frame reveal-frame">
+        <div id="revealBoard" class="grid-6x6"></div>
+        <div id="revealShipLayer" class="ship-layer"></div>
+      </div>
+      <div id="revealSummary" style="font-size:0.86rem; color:var(--muted); font-weight:800; text-align:center;"></div>
+    </div>
+  </div>
+</div>
+
 <script>
   const COVER_IMAGE_URL = './images/1.png';
   const ENTER_DELAY_MS = 1400;
   const START_DELAY_MS = 1400;
   const MAX_TEAM_NAME_LEN = 120;
+  const MIN_TEAMS = 2, MAX_TEAMS = 12;
 
-  const STORAGE_KEY = 'teddy_battleship_6x6_cover_v2';
-  const SIZE = 6, TEAMS = 5;
+  const STORAGE_KEY = 'teddy_battleship_6x6_v3';
+  const SIZE = 6;
   const SHIPS = [
     { id: 's6', name: 'เรือประจัญบานธง (6×1)', len: 6 },
     { id: 's3', name: 'เรือลาดตระเวน (3×1)', len: 3 },
@@ -513,14 +589,10 @@
   }
 
   function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  let soundEnabled = true, audioCtx = null, isFiring = false, isLaunching = false;
+  let soundEnabled = true, audioCtx = null, isFiring = false, isLaunching = false, revealTeamIdx = 0;
   function getAudio() {
     if (!soundEnabled) return null;
     if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
@@ -531,7 +603,7 @@
   function triggerScreenShake(type = 'light') {
     const cls = type === 'heavy' ? 'shake-heavy' : 'shake-light';
     document.body.classList.remove('shake-light', 'shake-heavy'); void document.body.offsetWidth;
-    document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), type === 'heavy' ? 450 : 280);
+    document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), type === 'heavy' ? 640 : 280);
   }
   function createNoiseBuffer(ctx, d) {
     const len = Math.floor(ctx.sampleRate * d), buf = ctx.createBuffer(1, len, ctx.sampleRate), data = buf.getChannelData(0);
@@ -555,23 +627,22 @@
     const noise = ctx.createBufferSource(); noise.buffer = createNoiseBuffer(ctx, 1.35);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, now); lp.frequency.exponentialRampToValueAtTime(220, now + 1.25);
     const ng = ctx.createGain(); ng.gain.setValueAtTime(0.85, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
-    const shaper = ctx.createWaveShaper(), curve = new Float32Array(256);
-    for (let i = 0; i < 256; i++) { const x = (i * 2) / 256 - 1; curve[i] = Math.tanh(x * 2.8); }
-    shaper.curve = curve;
-    noise.connect(shaper); shaper.connect(lp); lp.connect(ng); ng.connect(ctx.destination); noise.start(now);
+    noise.connect(lp); lp.connect(ng); ng.connect(ctx.destination); noise.start(now);
     triggerScreenShake('light');
   }
   function playHitExplosionSound() {
     const ctx = getAudio(); if (!ctx) return; const now = ctx.currentTime;
-    [0, 0.11].forEach((offset, idx) => {
+    [0, 0.09, 0.2].forEach((offset, idx) => {
       const t = now + offset, boom = ctx.createOscillator(), bg = ctx.createGain();
-      boom.type = idx === 0 ? 'sine' : 'sawtooth'; boom.frequency.setValueAtTime(idx === 0 ? 95 : 72, t); boom.frequency.exponentialRampToValueAtTime(22, t + 0.85);
-      bg.gain.setValueAtTime(idx === 0 ? 1.0 : 0.55, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
-      boom.connect(bg); bg.connect(ctx.destination); boom.start(t); boom.stop(t + 0.95);
+      boom.type = idx === 1 ? 'sawtooth' : 'sine';
+      boom.frequency.setValueAtTime(idx === 0 ? 110 : idx === 1 ? 82 : 60, t);
+      boom.frequency.exponentialRampToValueAtTime(20, t + 0.9);
+      bg.gain.setValueAtTime(idx === 0 ? 1.0 : 0.6, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
+      boom.connect(bg); bg.connect(ctx.destination); boom.start(t); boom.stop(t + 1.0);
     });
-    const debris = ctx.createBufferSource(); debris.buffer = createNoiseBuffer(ctx, 1.6);
-    const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.setValueAtTime(4200, now); bp.frequency.exponentialRampToValueAtTime(160, now + 1.5);
-    const dg = ctx.createGain(); dg.gain.setValueAtTime(0.95, now); dg.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+    const debris = ctx.createBufferSource(); debris.buffer = createNoiseBuffer(ctx, 1.7);
+    const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.setValueAtTime(4800, now); bp.frequency.exponentialRampToValueAtTime(140, now + 1.6);
+    const dg = ctx.createGain(); dg.gain.setValueAtTime(0.95, now); dg.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
     debris.connect(bp); bp.connect(dg); dg.connect(ctx.destination); debris.start(now);
     triggerScreenShake('heavy');
   }
@@ -580,66 +651,110 @@
     const splash = ctx.createBufferSource(); splash.buffer = createNoiseBuffer(ctx, 0.9);
     const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(1350, now); filter.frequency.exponentialRampToValueAtTime(340, now + 0.85); filter.Q.value = 0.8;
     const g = ctx.createGain(); g.gain.setValueAtTime(0.55, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.88);
-    splash.connect(filter); filter.connect(g); g.connect(ctx.destination); splash.start(now);
+    splash.connect(filter); filter.connect(g); filter.connect(ctx.destination); splash.start(now);
   }
 
-  let state = { phase: 'setup', setupTeam: 0, orient: 'H', dragId: null, shooter: 0, target: 1, firedThisRound: [], gameOver: false, teams: [], logs: [] };
-  function makeTeams() { return Array.from({ length: TEAMS }, (_, i) => ({ id: i, name: `ทีม ${i + 1}`, board: Array.from({ length: SIZE }, () => Array(SIZE).fill(null)), shots: Array.from({ length: SIZE }, () => Array(SIZE).fill(null)), ships: {}, score: 0, hitsTaken: 0 })); }
+  let state = { phase: 'setup', setupTeam: 0, orient: 'H', dragId: null, shooter: 0, target: 1, firedThisRound: [], teams: [], logs: [] };
+  function makeTeam(i) {
+    return {
+      id: i, name: `ทีม ${i + 1}`,
+      board: Array.from({ length: SIZE }, () => Array(SIZE).fill(null)),
+      shots: Array.from({ length: SIZE }, () => Array(SIZE).fill(null)),
+      ships: {}, score: 0, hitsTaken: 0
+    };
+  }
+  function makeTeams(count = 5) { return Array.from({ length: count }, (_, i) => makeTeam(i)); }
+
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase: state.phase, setupTeam: state.setupTeam, orient: state.orient, shooter: state.shooter, target: state.target, firedThisRound: state.firedThisRound, gameOver: state.gameOver, teams: state.teams, logs: state.logs }));
-      const ind = document.getElementById('saveIndicator'); if (ind) { ind.textContent = '● บันทึกแล้ว'; setTimeout(() => { ind.textContent = '● บันทึกอัตโนมัติ'; }, 900); }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        phase: state.phase, setupTeam: state.setupTeam, orient: state.orient,
+        shooter: state.shooter, target: state.target, firedThisRound: state.firedThisRound,
+        teams: state.teams, logs: state.logs
+      }));
+      const ind = document.getElementById('saveIndicator');
+      if (ind) { ind.textContent = '● บันทึกแล้ว'; setTimeout(() => { ind.textContent = '● บันทึกอัตโนมัติ'; }, 900); }
     } catch (e) {}
   }
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return false;
-      const saved = JSON.parse(raw); if (!saved || !Array.isArray(saved.teams) || saved.teams.length !== TEAMS) return false;
-      state = { ...state, ...saved, dragId: null }; if (!Array.isArray(state.firedThisRound)) state.firedThisRound = []; return true;
+      const saved = JSON.parse(raw); if (!saved || !Array.isArray(saved.teams) || saved.teams.length < MIN_TEAMS) return false;
+      state = { ...state, ...saved, dragId: null };
+      if (!Array.isArray(state.firedThisRound)) state.firedThisRound = [];
+      state.setupTeam = Math.min(state.setupTeam || 0, state.teams.length - 1);
+      state.shooter = Math.min(state.shooter || 0, state.teams.length - 1);
+      state.target = Math.min(state.target || 0, state.teams.length - 1);
+      if (state.target === state.shooter) state.target = (state.shooter + 1) % state.teams.length;
+      return true;
     } catch (e) { return false; }
   }
+
+  function addTeam() {
+    if (state.teams.length >= MAX_TEAMS) return alert(`รองรับสูงสุด ${MAX_TEAMS} ทีม`);
+    playClickSound();
+    const newIdx = state.teams.length;
+    state.teams.push(makeTeam(newIdx));
+    state.setupTeam = newIdx;
+    saveState(); applyPhaseUI();
+  }
+
+  function removeCurrentTeam() {
+    if (state.teams.length <= MIN_TEAMS) return alert(`ต้องมีอย่างน้อย ${MIN_TEAMS} ทีม`);
+    const activeIdx = state.phase === 'setup' ? state.setupTeam : state.shooter;
+    const teamName = state.teams[activeIdx]?.name || `ทีม ${activeIdx + 1}`;
+    if (!confirm(`ต้องการลบ "${teamName}" ออกหรือไม่?`)) return;
+    playClickSound();
+    state.teams.splice(activeIdx, 1);
+    state.firedThisRound = state.firedThisRound.filter(i => i !== activeIdx).map(i => (i > activeIdx ? i - 1 : i));
+    state.setupTeam = Math.max(0, Math.min(state.setupTeam, state.teams.length - 1));
+    state.shooter = Math.max(0, Math.min(state.shooter, state.teams.length - 1));
+    state.target = (state.shooter + 1) % state.teams.length;
+    saveState(); applyPhaseUI();
+  }
+
   function applyPhaseUI() {
     document.getElementById('rotateBtn').textContent = state.orient === 'H' ? '↻ แนวนอน (H)' : '↻ แนวตั้ง (V)';
+    document.getElementById('removeTeamBtn').disabled = state.teams.length <= MIN_TEAMS;
     if (state.phase === 'play') {
-      document.getElementById('setupSection').classList.add('hidden'); document.getElementById('playSection').classList.remove('hidden'); document.getElementById('phaseBadge').textContent = 'COMBAT';
-      if (state.gameOver) {
-        const fallen = state.teams.find(t => t.hitsTaken >= TOTAL_CELLS), banner = document.getElementById('winnerBanner');
-        banner.style.display = 'flex';
-        document.getElementById('winnerTitle').textContent = fallen ? `🏆 ${fallen.name} โดนยิงเรือครบหมดแล้ว!` : '🏆 จบเกมแล้ว!';
-        const best = [...state.teams].sort((a, b) => b.score - a.score)[0];
-        document.getElementById('winnerSub').textContent = `คะแนนสูงสุด: ${best.name} (${best.score} คะแนน)`;
-      } else document.getElementById('winnerBanner').style.display = 'none';
+      document.getElementById('setupSection').classList.add('hidden');
+      document.getElementById('playSection').classList.remove('hidden');
+      document.getElementById('phaseBadge').textContent = 'COMBAT';
       renderPlay();
     } else {
-      document.getElementById('winnerBanner').style.display = 'none'; document.getElementById('setupSection').classList.remove('hidden'); document.getElementById('playSection').classList.add('hidden'); document.getElementById('phaseBadge').textContent = 'วางเรือ';
+      document.getElementById('setupSection').classList.remove('hidden');
+      document.getElementById('playSection').classList.add('hidden');
+      document.getElementById('phaseBadge').textContent = 'วางเรือ';
       renderSetup();
     }
   }
+
   function confirmReset() {
     if (confirm('ต้องการล้างข้อมูลที่เซฟไว้และเริ่มเกมใหม่ทั้งหมดหรือไม่?')) {
       localStorage.removeItem(STORAGE_KEY);
-      state = { phase: 'setup', setupTeam: 0, orient: 'H', dragId: null, shooter: 0, target: 1, firedThisRound: [], gameOver: false, teams: makeTeams(), logs: [] };
+      state = { phase: 'setup', setupTeam: 0, orient: 'H', dragId: null, shooter: 0, target: 1, firedThisRound: [], teams: makeTeams(5), logs: [] };
       saveState(); applyPhaseUI();
     }
   }
   function toggleFullscreen() { playClickSound(); if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
+
   function openScoreModal() {
     playClickSound(); const list = document.getElementById('scoreList'); list.innerHTML = '';
     [...state.teams].sort((a, b) => b.score - a.score || a.hitsTaken - b.hitsTaken).forEach((t, idx) => {
       const dead = t.hitsTaken >= TOTAL_CELLS, row = document.createElement('div');
       row.className = `score-row ${idx === 0 && t.score > 0 ? 'top1' : ''}`;
-      row.innerHTML = `<div style="display:flex;align-items:center;min-width:0;"><span class="rank-badge">${idx + 1}</span><div style="min-width:0;"><div style="font-weight:900;overflow-wrap:anywhere;">${escapeHTML(t.name)}</div><div style="font-size:0.78rem;color:var(--muted);">${dead ? '💀 โดนยิงครบทุกช่องแล้ว' : `โดนยิง ${t.hitsTaken}/${TOTAL_CELLS} ช่อง`}</div></div></div><div style="font-size:1.3rem;font-weight:900;color:var(--blue);flex-shrink:0;">${t.score} <span style="font-size:0.8rem;color:var(--muted);">คะแนน</span></div>`;
+      row.innerHTML = `<div style="display:flex;align-items:center;min-width:0;"><span class="rank-badge">${idx + 1}</span><div style="min-width:0;"><div style="font-weight:900;overflow-wrap:anywhere;">${escapeHTML(t.name)}</div><div style="font-size:0.78rem;color:var(--muted);">${dead ? '💀 เรือแตกหมดแล้ว (ยังยิงต่อได้)' : `โดนยิง ${t.hitsTaken}/${TOTAL_CELLS} ช่อง`}</div></div></div><div style="font-size:1.3rem;font-weight:900;color:var(--blue);flex-shrink:0;">${t.score} <span style="font-size:0.8rem;color:var(--muted);">คะแนน</span></div>`;
       list.appendChild(row);
     });
     document.getElementById('scoreModal').classList.remove('hidden');
   }
   function closeScoreModal() { document.getElementById('scoreModal').classList.add('hidden'); }
+
   function openRenameModal() {
     playClickSound(); const box = document.getElementById('renameInputs'); box.innerHTML = '';
     state.teams.forEach((t, i) => {
-      const row = document.createElement('div');
-      row.className = 'name-input-row';
-      row.innerHTML = `<label>ทีม ${i + 1}</label><textarea id="rename_${i}" rows="2" maxlength="${MAX_TEAM_NAME_LEN}" placeholder="พิมพ์ชื่อทีม (สูงสุด ${MAX_TEAM_NAME_LEN} ตัวอักษร)">${escapeHTML(t.name)}</textarea>`;
+      const row = document.createElement('div'); row.className = 'name-input-row';
+      row.innerHTML = `<label>ทีม ${i + 1}</label><textarea id="rename_${i}" rows="2" maxlength="${MAX_TEAM_NAME_LEN}">${escapeHTML(t.name)}</textarea>`;
       box.appendChild(row);
     });
     document.getElementById('renameModal').classList.remove('hidden');
@@ -652,6 +767,73 @@
       t.name = (raw || `ทีม ${i + 1}`).slice(0, MAX_TEAM_NAME_LEN);
     });
     saveState(); closeRenameModal(); applyPhaseUI();
+  }
+
+  function openRevealModal() {
+    playClickSound();
+    revealTeamIdx = state.phase === 'play' ? state.target : state.setupTeam;
+    renderRevealModal();
+    document.getElementById('revealModal').classList.remove('hidden');
+  }
+  function closeRevealModal() { document.getElementById('revealModal').classList.add('hidden'); }
+
+  function renderRevealModal() {
+    const team = state.teams[revealTeamIdx] || state.teams[0];
+    document.getElementById('revealTitle').textContent = `🔍 เฉลยเฉพาะ ${team.name}`;
+
+    const switcher = document.getElementById('revealSwitcher');
+    switcher.innerHTML = '';
+    state.teams.forEach((t, i) => {
+      const btn = document.createElement('button');
+      btn.className = `btn ${i === revealTeamIdx ? 'btn-gold' : ''}`;
+      btn.textContent = t.name;
+      btn.onclick = () => { revealTeamIdx = i; renderRevealModal(); };
+      switcher.appendChild(btn);
+    });
+
+    const board = document.getElementById('revealBoard');
+    board.innerHTML = '';
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const num = r * SIZE + c + 1;
+        const shot = team.shots[r][c];
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        if (team.board[r][c]) cell.classList.add('has-ship-under');
+        cell.textContent = num;
+        if (shot === 'hit' || shot === 'miss') {
+          const marker = document.createElement('span');
+          marker.className = 'shot-marker';
+          marker.textContent = shot === 'hit' ? '💥' : '✕';
+          cell.appendChild(marker);
+        }
+        board.appendChild(cell);
+      }
+    }
+
+    const layer = document.getElementById('revealShipLayer');
+    layer.innerHTML = '';
+    requestAnimationFrame(() => {
+      const sampleCell = board.querySelector('.cell');
+      if (!sampleCell) return;
+      const cellW = sampleCell.offsetWidth, cellH = sampleCell.offsetHeight;
+      const gap = parseFloat(getComputedStyle(board).gap) || 0;
+      Object.values(team.ships).forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'reveal-ship-overlay';
+        el.style.left = `${s.c * (cellW + gap)}px`;
+        el.style.top = `${s.r * (cellH + gap)}px`;
+        el.style.width = `${s.orient === 'H' ? s.len * cellW + (s.len - 1) * gap : cellW}px`;
+        el.style.height = `${s.orient === 'V' ? s.len * cellH + (s.len - 1) * gap : cellH}px`;
+        el.style.padding = '3px';
+        el.innerHTML = thaiShipSVG(s.len, s.orient);
+        layer.appendChild(el);
+      });
+    });
+
+    const placedCount = Object.keys(team.ships).length;
+    document.getElementById('revealSummary').textContent =
+      `วางเรือแล้ว ${placedCount}/${SHIPS.length} ลำ • โดนยิง ${team.hitsTaken}/${TOTAL_CELLS} ช่อง`;
   }
 
   function thaiShipSVG(len, orient = 'H') {
@@ -713,10 +895,13 @@
       dock.appendChild(card);
     });
     const allOk = state.teams.every(ready), btn = document.getElementById('startBtn');
-    btn.disabled = !allOk; btn.textContent = allOk ? '🚀 เริ่มเกมเลย!' : `🚀 เริ่มเกม (ครบ ${state.teams.filter(ready).length}/5 ทีม)`;
+    btn.disabled = !allOk; btn.textContent = allOk ? '🚀 เริ่มเกมเลย!' : `🚀 เริ่มเกม (ครบ ${state.teams.filter(ready).length}/${state.teams.length} ทีม)`;
     requestAnimationFrame(() => renderPlacedShipOverlays(team));
   }
-  window.addEventListener('resize', () => { if (state.phase === 'setup') renderPlacedShipOverlays(state.teams[state.setupTeam]); });
+  window.addEventListener('resize', () => {
+    if (state.phase === 'setup') renderPlacedShipOverlays(state.teams[state.setupTeam]);
+    if (!document.getElementById('revealModal').classList.contains('hidden')) renderRevealModal();
+  });
 
   function canPlace(team, len, r, c, orient) { for (let i = 0; i < len; i++) { const nr = orient === 'V' ? r + i : r, nc = orient === 'H' ? c + i : c; if (nr >= SIZE || nc >= SIZE || team.board[nr][nc] !== null) return false; } return true; }
   function placeShip(team, sid, r, c, orient) {
@@ -743,14 +928,50 @@
     showFullCover(START_DELAY_MS, () => {
       state.phase = 'play';
       state.shooter = 0;
-      state.target = 1;
-      saveState();
-      applyPhaseUI();
-      isLaunching = false;
+      state.target = state.teams.length > 1 ? 1 : 0;
+      saveState(); applyPhaseUI(); isLaunching = false;
     });
   }
 
   function clearTurnLocks() { playClickSound(); state.firedThisRound = []; saveState(); renderPlay(); }
+
+  function triggerFullScreenHitFX(x, y, sunk) {
+    const fxLayer = document.getElementById('fxLayer');
+    const flash = document.createElement('div');
+    flash.className = 'screen-flash';
+    fxLayer.appendChild(flash);
+    setTimeout(() => flash.remove(), 780);
+
+    [0, 140, 280].forEach((delay, idx) => {
+      setTimeout(() => {
+        const wave = document.createElement('div');
+        wave.className = 'shockwave-ring';
+        wave.style.left = `${x}px`; wave.style.top = `${y}px`;
+        wave.style.width = `${64 + idx * 24}px`; wave.style.height = `${64 + idx * 24}px`;
+        fxLayer.appendChild(wave);
+        setTimeout(() => wave.remove(), 980);
+      }, delay);
+    });
+
+    const count = sunk ? 44 : 28;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'spark-particle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      const dist = (sunk ? 240 : 160) + Math.random() * 260;
+      sp.style.left = `${x}px`; sp.style.top = `${y}px`;
+      sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+      fxLayer.appendChild(sp);
+      setTimeout(() => sp.remove(), 900);
+    }
+
+    const banner = document.createElement('div');
+    banner.className = 'hit-banner-fx';
+    banner.textContent = sunk ? '💥 จมเรือทั้งลำ! MEGA HIT!' : '🔥 ยิงโดนจังๆ! DIRECT HIT!';
+    fxLayer.appendChild(banner);
+    setTimeout(() => banner.remove(), 1200);
+  }
 
   function launchCannonFX(targetCellEl, onImpact) {
     const turret = document.getElementById('turretSvg'), flash = document.getElementById('muzzleFlash'), status = document.getElementById('turretStatus'), fxLayer = document.getElementById('fxLayer');
@@ -764,26 +985,30 @@
       const p = Math.min(1, (now - t0) / duration), ease = 1 - Math.pow(1 - p, 2), arc = Math.sin(p * Math.PI) * -95;
       ball.style.left = `${startX + (endX - startX) * ease}px`; ball.style.top = `${startY + (endY - startY) * ease + arc}px`;
       if (p < 1) requestAnimationFrame(step);
-      else { ball.remove(); const ring = document.createElement('div'); ring.className = 'explosion-ring'; ring.style.left = `${endX}px`; ring.style.top = `${endY}px`; fxLayer.appendChild(ring); setTimeout(() => ring.remove(), 600); onImpact(); }
+      else {
+        ball.remove();
+        const ring = document.createElement('div'); ring.className = 'explosion-ring'; ring.style.left = `${endX}px`; ring.style.top = `${endY}px`; fxLayer.appendChild(ring);
+        setTimeout(() => ring.remove(), 600);
+        onImpact(endX, endY);
+      }
     }
     requestAnimationFrame(step);
   }
 
   function fire(r, c, cellEl) {
-    if (state.gameOver || isFiring) return; const shooter = state.teams[state.shooter], target = state.teams[state.target]; if (target.shots[r][c] !== null) return;
+    if (isFiring) return;
+    const shooter = state.teams[state.shooter], target = state.teams[state.target];
+    if (!shooter || !target || target.shots[r][c] !== null) return;
     isFiring = true;
-    launchCannonFX(cellEl, () => {
+    launchCannonFX(cellEl, (endX, endY) => {
       const num = r * SIZE + c + 1, sid = target.board[r][c];
       if (sid) {
         target.shots[r][c] = 'hit'; target.ships[sid].hits += 1; target.hitsTaken += 1; shooter.score += 1;
         const def = SHIPS.find(s => s.id === sid), sunk = target.ships[sid].hits === def.len;
-        playHitExplosionSound(); document.getElementById('turretStatus').textContent = sunk ? '💥 จมเรือ!' : '💥 ยิงโดน!';
+        playHitExplosionSound();
+        triggerFullScreenHitFX(endX, endY, sunk);
+        document.getElementById('turretStatus').textContent = sunk ? '💥 จมเรือ!' : '💥 ยิงโดน!';
         state.logs.unshift(`💥 ${escapeHTML(shooter.name)} ยิง ${escapeHTML(target.name)} ช่อง ${num} — โดน! ${sunk ? `(จม ${def.name})` : ''}`);
-        if (target.hitsTaken >= TOTAL_CELLS) {
-          state.gameOver = true; const b = document.getElementById('winnerBanner'); b.style.display = 'flex';
-          document.getElementById('winnerTitle').textContent = `🏆 ${target.name} โดนยิงเรือครบหมดแล้ว!`;
-          document.getElementById('winnerSub').textContent = `ปิดเกมโดย ${shooter.name} (คะแนน ${shooter.score})`;
-        }
       } else {
         target.shots[r][c] = 'miss'; playMissSplashSound(); document.getElementById('turretStatus').textContent = '🌊 พลาดเป้า';
         state.logs.unshift(`🌊 ${escapeHTML(shooter.name)} ยิง ${escapeHTML(target.name)} ช่อง ${num} — พลาด`);
@@ -794,13 +1019,14 @@
   }
 
   function renderPlay() {
+    const n = state.teams.length;
     const pills = document.getElementById('shooterPills'); pills.innerHTML = '';
     state.teams.forEach((t, i) => {
-      const done = state.firedThisRound.includes(i), btn = document.createElement('button');
+      const done = state.firedThisRound.includes(i), dead = t.hitsTaken >= TOTAL_CELLS, btn = document.createElement('button');
       btn.className = `shooter-pill ${i === state.shooter ? 'active' : ''} ${done ? 'done-turn' : ''}`;
       btn.title = t.name;
-      btn.textContent = `${t.name} (${t.score} pts)${done ? ' ✓' : ''}`;
-      btn.onclick = () => { playClickSound(); state.shooter = i; if (state.target === i) state.target = (i + 1) % TEAMS; saveState(); renderPlay(); };
+      btn.textContent = `${t.name} (${t.score} pts)${dead ? ' 💀' : ''}${done ? ' ✓' : ''}`;
+      btn.onclick = () => { playClickSound(); state.shooter = i; if (state.target === i) state.target = (i + 1) % n; saveState(); renderPlay(); };
       pills.appendChild(btn);
     });
     const strip = document.getElementById('targetStrip'); strip.innerHTML = '';
@@ -808,8 +1034,9 @@
       const self = i === state.shooter, dead = t.hitsTaken >= TOTAL_CELLS, box = document.createElement('div');
       box.className = `target-box ${self ? 'disabled' : ''} ${i === state.target ? 'active' : ''} ${dead ? 'dead' : ''}`;
       box.title = t.name;
-      box.innerHTML = `<div class="t-label">${escapeHTML(t.name)}</div><div class="target-score">${t.score} คะแนน</div><div style="font-size:0.76rem;color:var(--muted);">${dead ? '💀 ครบแล้ว' : `โดน ${t.hitsTaken}/${TOTAL_CELLS}`}</div>`;
-      if (!self) box.onclick = () => { playClickSound(); state.target = i; saveState(); renderPlay(); }; strip.appendChild(box);
+      box.innerHTML = `<div class="t-label">${escapeHTML(t.name)}</div><div class="target-score">${t.score} คะแนน</div><div style="font-size:0.76rem;color:var(--muted);">${dead ? '💀 เรือแตกหมดแล้ว' : `โดน ${t.hitsTaken}/${TOTAL_CELLS}`}</div>`;
+      if (!self) box.onclick = () => { playClickSound(); state.target = i; saveState(); renderPlay(); };
+      strip.appendChild(box);
     });
     const target = state.teams[state.target];
     const targetTitle = document.getElementById('targetTitle');
@@ -826,14 +1053,15 @@
     }
     const status = document.getElementById('shipStatus'); status.innerHTML = '';
     SHIPS.forEach(def => {
-      const s = target.ships[def.id], dots = Array.from({ length: def.len }, (_, i) => `<span class="dot ${i < s.hits ? 'dead' : ''}"></span>`).join('');
+      const s = target.ships[def.id] || { hits: 0, len: def.len };
+      const dots = Array.from({ length: def.len }, (_, i) => `<span class="dot ${i < s.hits ? 'dead' : ''}"></span>`).join('');
       const row = document.createElement('div'); row.className = 'ship-row'; row.innerHTML = `<span>${def.name} ${s.hits === def.len ? '(จม)' : ''}</span><div class="dots">${dots}</div>`;
       status.appendChild(row);
     });
     document.getElementById('logBox').innerHTML = state.logs.length ? state.logs.slice(0, 12).join('<br>') : 'ยังไม่มีการยิง';
   }
 
-  if (!loadState()) { state.teams = makeTeams(); saveState(); }
+  if (!loadState()) { state.teams = makeTeams(5); saveState(); }
   applyPhaseUI();
   showFullCover(ENTER_DELAY_MS);
 </script>
